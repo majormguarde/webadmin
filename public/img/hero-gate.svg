@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" fill="none" role="img" aria-label="Неоновый въезд в посёлок: шлагбаум, дом и карта доступа">
+  <defs>
+    <linearGradient id="hg-line" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="hg-soft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hg-card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+    <filter id="hg-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="hg-glow-sm" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- сетка-пол -->
+  <g stroke="#22d3ee" stroke-opacity=".14" stroke-width="1">
+    <path d="M0 470H900"/>
+    <path d="M0 500H900"/>
+    <path d="M0 530H900"/>
+    <path d="M120 470L40 560M280 470L240 560M440 470L440 560M600 470L660 560M760 470L860 560"/>
+  </g>
+
+  <!-- дальние дома -->
+  <g stroke="#a78bfa" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round">
+    <path d="M60 470V300l70-46 70 46v170"/>
+    <path d="M92 470V330h46v140"/>
+    <path d="M700 470V250l64-42 64 42v220"/>
+  </g>
+  <g fill="#a78bfa" fill-opacity=".55">
+    <rect x="110" y="352" width="14" height="16" rx="2"/>
+    <rect x="110" y="392" width="14" height="16" rx="2"/>
+    <rect x="730" y="300" width="16" height="18" rx="2"/>
+    <rect x="762" y="300" width="16" height="18" rx="2"/>
+    <rect x="730" y="344" width="16" height="18" rx="2"/>
+    <rect x="762" y="344" width="16" height="18" rx="2"/>
+  </g>
+
+  <!-- дом слева, крупный -->
+  <g stroke="url(#hg-line)" stroke-width="3" stroke-linejoin="round" filter="url(#hg-glow-sm)">
+    <path d="M200 470V320l92-58 92 58v150"/>
+    <path d="M232 470V360h44v110"/>
+    <path d="M276 360h44v110"/>
+    <path d="M232 320h120" stroke-opacity=".5"/>
+  </g>
+  <g fill="#67e8f9" fill-opacity=".9">
+    <rect x="300" y="372" width="26" height="20" rx="3"/>
+    <rect x="300" y="410" width="26" height="20" rx="3"/>
+  </g>
+
+  <!-- столбы и шлагбаум -->
+  <g filter="url(#hg-glow-sm)">
+    <rect x="470" y="382" width="16" height="88" rx="4" fill="#0b1224" stroke="#22d3ee" stroke-width="2"/>
+    <circle cx="478" cy="368" r="10" fill="#0b1224" stroke="#22d3ee" stroke-width="2"/>
+    <rect x="380" y="300" width="120" height="70" rx="10" fill="#0b1224" stroke="#22d3ee" stroke-width="2"/>
+  </g>
+  <g filter="url(#hg-glow)">
+    <rect x="486" y="392" width="270" height="12" rx="6" fill="url(#hg-line)"/>
+  </g>
+  <g fill="#f472b6" fill-opacity=".9">
+    <rect x="560" y="392" width="18" height="12"/>
+    <rect x="600" y="392" width="18" height="12"/>
+    <rect x="640" y="392" width="18" height="12"/>
+    <rect x="680" y="392" width="18" height="12"/>
+    <rect x="720" y="392" width="18" height="12"/>
+  </g>
+
+  <!-- считыватель на стойке -->
+  <g filter="url(#hg-glow-sm)">
+    <rect x="392" y="330" width="34" height="28" rx="6" fill="#0b1224" stroke="#67e8f9" stroke-width="2"/>
+    <circle cx="409" cy="344" r="4" fill="#67e8f9"/>
+  </g>
+  <g stroke="#67e8f9" stroke-width="2" stroke-opacity=".8" filter="url(#hg-glow-sm)">
+    <path d="M448 328a34 34 0 0 1 0 46"/>
+    <path d="M462 316a52 52 0 0 1 0 70"/>
+  </g>
+
+  <!-- карта доступа -->
+  <g transform="translate(392 214) rotate(-12)" filter="url(#hg-glow)">
+    <rect width="150" height="94" rx="12" fill="#0b1224" stroke="url(#hg-card)" stroke-width="2.5"/>
+    <rect x="14" y="16" width="34" height="26" rx="5" fill="url(#hg-card)" fill-opacity=".75"/>
+    <rect x="14" y="56" width="80" height="7" rx="3.5" fill="#22d3ee" fill-opacity=".8"/>
+    <rect x="14" y="70" width="52" height="7" rx="3.5" fill="#a78bfa" fill-opacity=".8"/>
+  </g>
+  <g stroke="#f472b6" stroke-width="2" stroke-opacity=".7" filter="url(#hg-glow-sm)">
+    <path d="M560 250a70 70 0 0 1 0 100"/>
+    <path d="M582 232a98 98 0 0 1 0 136"/>
+  </g>
+
+  <!-- машина справа -->
+  <g stroke="#a78bfa" stroke-width="3" stroke-linejoin="round" fill="#0b1224" filter="url(#hg-glow-sm)">
+    <path d="M636 470v-50l26-30h74l30 30v50z"/>
+    <path d="M666 390h58l16 20h-90z" fill="#22d3ee" fill-opacity=".18"/>
+    <circle cx="666" cy="454" r="16"/>
+    <circle cx="762" cy="454" r="16"/>
+  </g>
+
+  <!-- вывеска -->
+  <g filter="url(#hg-glow-sm)">
+    <rect x="48" y="150" width="196" height="44" rx="10" fill="#0b1224" stroke="#22d3ee" stroke-width="2"/>
+    <circle cx="74" cy="172" r="6" fill="#34d399"/>
+    <rect x="92" y="164" width="120" height="16" rx="8" fill="#22d3ee" fill-opacity=".35"/>
+  </g>
+
+  <!-- точки -->
+  <g fill="#67e8f9">
+    <circle cx="80" cy="120" r="3" opacity=".8"/>
+    <circle cx="180" cy="70" r="2" opacity=".6"/>
+    <circle cx="840" cy="110" r="3" opacity=".7"/>
+    <circle cx="760" cy="60" r="2" opacity=".5"/>
+    <circle cx="340" cy="140" r="2" opacity=".6"/>
+  </g>
+  <rect x="0" y="470" width="900" height="90" fill="url(#hg-soft)" opacity=".5"/>
+</svg>

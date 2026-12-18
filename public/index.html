@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>СКУД для ТСЖ, дачных кооперативов и КАС — панель управления доступом</title>
+  <meta name="description" content="СКУД для ТСЖ, дачных кооперативов и коттеджных посёлков: жильцы, пропуска, машины, телефоны, оборудование. Простая панель, которая работает с вашей базой напрямую.">
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/app.css?v=55">
+  <link rel="stylesheet" href="/css/landing.css?v=55">
+</head>
+<body class="lp-body">
+<div class="lp-bg"></div>
+
+<div class="lp-wrap">
+
+  <nav class="lp-nav">
+    <div class="container d-flex flex-wrap align-items-center gap-3">
+      <a href="/" class="lp-brand me-auto">
+        <i class="bi bi-shield-lock-fill"></i>
+        <span>
+          Панель СКУД
+          <small>доступ для посёлков и ТСЖ</small>
+        </span>
+      </a>
+      <div class="d-none d-lg-flex align-items-center gap-4">
+        <a href="#for-whom" class="lp-nav-link">Для кого</a>
+        <a href="#features" class="lp-nav-link">Возможности</a>
+        <a href="#events" class="lp-nav-link">События</a>
+        <a href="#merge" class="lp-nav-link">Склейка</a>
+        <a href="/help" class="lp-nav-link">Помощь</a>
+      </div>
+      <a href="/login" class="lp-btn lp-btn-primary lp-btn-sm">
+        Войти <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </nav>
+
+  <header class="lp-hero">
+    <div class="container">
+      <div class="lp-hero-grid">
+        <div>
+          <span class="lp-kicker"><span class="lp-dot"></span> Работает с вашей базой</span>
+          <h1 class="lp-title">
+            СКУД для ТСЖ, дачных<br>
+            <span class="lp-grad">кооперативов и КАС</span>
+          </h1>
+          <p class="lp-lead">
+            Жильцы, пропуска, машины и телефоны — в одном окне. Контроль въезда на территорию,
+            паркинг, гостевые и разовые пропуска для коттеджных посёлков и жилых комплексов:
+            данные сразу видны охране и правлению — без бумажных журналов и пересылки таблиц.
+          </p>
+          <div class="d-flex flex-wrap gap-3 mt-4">
+            <a href="/login" class="lp-btn lp-btn-primary">Открыть панель <i class="bi bi-arrow-right"></i></a>
+            <a href="#for-whom" class="lp-btn lp-btn-ghost">Кому подходит</a>
+          </div>
+        </div>
+        <div class="lp-hero-art">
+          <img src="/img/hero-gate.svg?v=55" alt="Въезд в посёлок: шлагбаум, дом и карта доступа">
+        </div>
+      </div>
+
+      <div class="lp-stats">
+        <div class="lp-stat"><div class="lp-num" data-stat="people">—</div><div class="lp-cap">жильцов и сотрудников</div></div>
+        <div class="lp-stat"><div class="lp-num" data-stat="cards">—</div><div class="lp-cap">карт доступа</div></div>
+        <div class="lp-stat"><div class="lp-num" data-stat="activeCards">—</div><div class="lp-cap">активных карт</div></div>
+        <div class="lp-stat"><div class="lp-num" data-stat="cars">—</div><div class="lp-cap">машин на территории</div></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="lp-section" id="for-whom">
+    <div class="container">
+      <div class="lp-eyebrow">Для кого</div>
+      <h2 class="lp-h2">Там, где один въезд и сотни жильцов</h2>
+      <p class="lp-sub mb-4">
+        Панель сделана для небольших сообществ: не нужен отдельный ИТ-отдел, сложная настройка
+        и дорогие интеграции. Завели жильцов, выдали карты — и въезд под контролем.
+      </p>
+
+      <div class="lp-grid lp-for-grid">
+        <div class="lp-card lp-for-card">
+          <img src="/img/for-tszh.svg?v=55" alt="Многоквартирный дом с подъездным пультом">
+          <div class="lp-for-body">
+            <h3>ТСЖ и жилые комплексы</h3>
+            <p>Подъездные пульты, консьерж, подземный паркинг. Пропуска для жильцов, подрядчиков и гостей — с ограничением по времени.</p>
+          </div>
+        </div>
+        <div class="lp-card lp-for-card">
+          <img src="/img/for-dacha.svg?v=55" alt="Дачный дом с забором и калиткой">
+          <div class="lp-for-body">
+            <h3>Дачные кооперативы и СНТ</h3>
+            <p>Сезонные жильцы, гости и доставка. Карта открывает калитку и шлагбаум, а в журнале видно, кто и когда проехал.</p>
+          </div>
+        </div>
+        <div class="lp-card lp-for-card">
+          <img src="/img/for-kas.svg?v=55" alt="Коттеджный посёлок со шлагбаумом и машиной">
+          <div class="lp-for-body">
+            <h3>КАС и коттеджные посёлки</h3>
+            <p>Несколько въездов, охрана и гостевые пропуска. Один справочник жильцов и машин на все КПП посёлка.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-section pt-0" id="features">
+    <div class="container">
+      <div class="lp-eyebrow">Возможности</div>
+      <h2 class="lp-h2">Восемь разделов вместо ручной сверки</h2>
+      <p class="lp-sub mb-4">В каждом разделе — таблица с поиском, фильтрами и постраничным выводом. Изменения сохраняются сразу в базу.</p>
+
+      <div class="lp-grid">
+        <div class="lp-card">
+          <div class="lp-icon"><i class="bi bi-people"></i></div>
+          <h3>Жильцы</h3>
+          <p>ФИО, подъезд или участок, профиль доступа, адрес, телефоны. Поиск по фамилии, карте и номеру телефона.</p>
+        </div>
+        <div class="lp-card">
+          <div class="lp-icon"><i class="bi bi-credit-card-2-front"></i></div>
+          <h3>Пропуска и карты</h3>
+          <p>Выдача и блокировка, профиль, срок действия. Номер карты уникален, пульт виден в каждой строке.</p>
+        </div>
+        <div class="lp-card">
+          <div class="lp-icon"><i class="bi bi-car-front"></i></div>
+          <h3>Машины</h3>
+          <p>Госномер, марка и модель, владельцы. Машину можно добавить прямо из карточки жильца.</p>
+        </div>
+        <div class="lp-card">
+          <div class="lp-icon"><i class="bi bi-telephone"></i></div>
+          <h3>Телефоны</h3>
+          <p>Справочник номеров: мобильный, рабочий, домашний. Один номер помечается как основной.</p>
+        </div>
+        <div class="lp-card">
+          <div class="lp-icon"><i class="bi bi-diagram-3"></i></div>
+          <h3>Подъезды и участки</h3>
+          <p>Дерево подразделений: корпуса, подъезды, участки. У каждого — свой профиль доступа и число жильцов.</p>
+        </div>
+        <div class="lp-card">
+          <div class="lp-icon"><i class="bi bi-person-badge"></i></div>
+          <h3>Профили доступа</h3>
+          <p>Кто и куда может проходить. Видно, сколько карт и человек используют каждый профиль.</p>
+        </div>
+        <div class="lp-card">
+          <div class="lp-icon"><i class="bi bi-hdd-network"></i></div>
+          <h3>Оборудование</h3>
+          <p>Конвертеры и контроллеры: номера, адреса, серийники, версия прошивки, режим, считыватели.</p>
+        </div>
+        <div class="lp-card">
+          <div class="lp-icon"><i class="bi bi-intersect"></i></div>
+          <h3>Склейка дублей</h3>
+          <p>Выделите несколько записей и склейте в одну: карты, машины и телефоны переедут на выбранную.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-section pt-0" id="events">
+    <div class="container">
+      <div class="lp-banner">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-5">
+            <div class="lp-eyebrow">Живая лента</div>
+            <h2 class="lp-h2">Кто проехал — видно сразу</h2>
+            <p class="lp-sub mb-0">
+              Проходы, действия операторов и выданные карты собираются в одну ленту на обзоре.
+              Она обновляется каждые 10 секунд — страницу перезагружать не нужно.
+            </p>
+          </div>
+          <div class="col-lg-7">
+            <div class="lp-feed">
+              <div class="lp-feed-head"><span class="lp-dot"></span> Последние события</div>
+              <div class="lp-feed-row"><span class="lp-tag lp-tag-in">въезд</span><span>Карта 12 539 755 · КПП №2</span><span class="lp-time">14:02</span></div>
+              <div class="lp-feed-row"><span class="lp-tag lp-tag-in">проход</span><span>Карта 8 344 512 · калитка, 2-й подъезд</span><span class="lp-time">14:01</span></div>
+              <div class="lp-feed-row"><span class="lp-tag lp-tag-card">карта</span><span class="lp-muted">Выдана карта 14 370 329 · Демидов В. В., кв. 134</span><span class="lp-time">13:58</span></div>
+              <div class="lp-feed-row"><span class="lp-tag lp-tag-out">блок</span><span>Карта 8 082 395 · истёк срок действия</span><span class="lp-time">13:54</span></div>
+              <div class="lp-feed-row"><span class="lp-tag lp-tag-in">въезд</span><span>Карта 12 277 699 · шлагбаум, северный въезд</span><span class="lp-time">13:51</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-section pt-0" id="merge">
+    <div class="container">
+      <div class="lp-banner">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-6">
+            <div class="lp-eyebrow">Склейка дублей</div>
+            <h2 class="lp-h2">Один жилец — одна запись</h2>
+            <p class="lp-sub">
+              Дубли появляются, когда данные вводят руками: опечатки в фамилии, лишние пробелы,
+              разное написание отчества. Панель показывает похожие записи и склеивает их вручную —
+              с переносом карт, машин и телефонов.
+            </p>
+          </div>
+          <div class="col-lg-6">
+            <div class="lp-merge">
+              <div class="lp-merge-item"><strong>Губень Юлия Сргеевна</strong>1 карта · кв. 79</div>
+              <div class="lp-merge-item"><strong>Губень Юлия Сергеевна</strong>8 карт · кв. 79</div>
+              <i class="bi bi-arrow-right lp-merge-arrow"></i>
+              <div class="lp-merge-item is-keep"><strong>Губень Юлия Сергеевна</strong>9 карт · одна запись</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-section pt-0" id="data">
+    <div class="container">
+      <div class="lp-banner">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-6">
+            <div class="lp-eyebrow">Прямая работа с базой</div>
+            <h2 class="lp-h2">Без выгрузок и посредников</h2>
+            <p class="lp-sub mb-0">
+              Панель подключается к базе системы контроля доступа напрямую. Изменение сразу видно
+              охране и в системе, а данные в интерфейсе всегда актуальны. Профили, подъезды
+              и оборудование правятся там же, где и жильцы.
+            </p>
+          </div>
+          <div class="col-lg-6">
+            <div class="row g-3">
+              <div class="col-6"><div class="lp-stat"><div class="lp-num" data-stat="phones">—</div><div class="lp-cap">телефонов</div></div></div>
+              <div class="col-6"><div class="lp-stat"><div class="lp-num" data-stat="deps">—</div><div class="lp-cap">подъездов и участков</div></div></div>
+              <div class="col-6"><div class="lp-stat"><div class="lp-num" data-stat="profiles">—</div><div class="lp-cap">профилей доступа</div></div></div>
+              <div class="col-6"><div class="lp-stat"><div class="lp-num" data-stat="cards">—</div><div class="lp-cap">карт в базе</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-section pt-0">
+    <div class="container">
+      <div class="lp-cta">
+        <h2>Откройте панель и посмотрите на своих данных</h2>
+        <p class="lp-sub mx-auto mb-4">Логин и пароль выдаёт администратор системы.</p>
+        <a href="/login" class="lp-btn lp-btn-primary">Войти в панель <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="lp-footer">
+    <div class="container d-flex flex-wrap justify-content-between gap-2">
+      <div><i class="bi bi-shield-lock me-1"></i> Панель СКУД · <span id="year"></span></div>
+      <div>
+        <a href="/help" class="lp-foot-link"><i class="bi bi-question-circle me-1"></i>Помощь и F.A.Q.</a>
+        <span class="mx-2 opacity-50">·</span>
+        Firebird · Bootstrap 5
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script src="/js/api.js?v=55"></script>
+<script src="/js/landing.js?v=55"></script>
+</body>
+</html>

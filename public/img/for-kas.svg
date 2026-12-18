@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" fill="none" role="img" aria-label="Коттеджный посёлок: шлагбаум и машина">
+  <defs>
+    <linearGradient id="k-line" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <filter id="k-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <g stroke="#22d3ee" stroke-opacity=".12" stroke-width="1">
+    <path d="M0 250H560"/>
+    <path d="M70 250L30 300M190 250L170 300M310 250L330 300M430 250L470 300"/>
+  </g>
+
+  <!-- коттеджи -->
+  <g stroke="url(#k-line)" stroke-width="2.5" stroke-linejoin="round" filter="url(#k-glow)">
+    <path d="M40 250V168l58-40 58 40v82"/>
+    <path d="M22 168l76-52 76 52" stroke-opacity=".65"/>
+    <path d="M96 250v-40h26v40"/>
+    <path d="M392 250V158l52-36 52 36v92"/>
+    <path d="M376 158l68-46 68 46" stroke-opacity=".65"/>
+    <path d="M428 250v-38h24v38"/>
+  </g>
+  <g fill="#67e8f9" fill-opacity=".8">
+    <rect x="58" y="184" width="20" height="16" rx="2"/>
+    <rect x="110" y="184" width="20" height="16" rx="2"/>
+    <rect x="404" y="176" width="18" height="14" rx="2"/>
+    <rect x="452" y="176" width="18" height="14" rx="2"/>
+  </g>
+
+  <!-- столб шлагбаума -->
+  <g filter="url(#k-glow)">
+    <rect x="238" y="176" width="14" height="74" rx="4" fill="#0b1224" stroke="#22d3ee" stroke-width="2"/>
+    <circle cx="245" cy="164" r="9" fill="#0b1224" stroke="#22d3ee" stroke-width="2"/>
+    <rect x="252" y="182" width="200" height="10" rx="5" fill="url(#k-line)"/>
+  </g>
+  <g fill="#f472b6" fill-opacity=".9">
+    <rect x="300" y="182" width="16" height="10"/>
+    <rect x="338" y="182" width="16" height="10"/>
+    <rect x="376" y="182" width="16" height="10"/>
+    <rect x="414" y="182" width="16" height="10"/>
+  </g>
+
+  <!-- считыватель -->
+  <g filter="url(#k-glow)">
+    <rect x="196" y="188" width="28" height="24" rx="5" fill="#0b1224" stroke="#67e8f9" stroke-width="2"/>
+    <circle cx="210" cy="200" r="3.5" fill="#67e8f9"/>
+  </g>
+
+  <!-- машина -->
+  <g stroke="#a78bfa" stroke-width="2.5" stroke-linejoin="round" fill="#0b1224" filter="url(#k-glow)">
+    <path d="M286 250v-39l20-24h58l24 24v39z"/>
+    <path d="M310 197h46l13 18h-72z" fill="#22d3ee" fill-opacity=".16"/>
+    <circle cx="310" cy="237" r="13"/>
+    <circle cx="382" cy="237" r="13"/>
+  </g>
+
+  <!-- карта -->
+  <g transform="translate(120 92) rotate(-9)" filter="url(#k-glow)">
+    <rect width="74" height="46" rx="7" fill="#0b1224" stroke="url(#k-line)" stroke-width="2"/>
+    <rect x="8" y="8" width="16" height="12" rx="3" fill="#22d3ee" fill-opacity=".8"/>
+    <rect x="8" y="27" width="38" height="4" rx="2" fill="#a78bfa" fill-opacity=".8"/>
+  </g>
+
+  <rect x="0" y="250" width="560" height="50" fill="#22d3ee" fill-opacity=".06"/>
+</svg>

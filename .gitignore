@@ -1,0 +1,11 @@
+node_modules/
+.env
+_shots/
+.npm-cache/
+_t*.js
+_test_conn.js
+
+# build artifacts and logs
+release/
+logs/
+*.log

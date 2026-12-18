@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" fill="none" role="img" aria-label="Дачный дом с забором и калиткой">
+  <defs>
+    <linearGradient id="d-line" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <filter id="d-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <g stroke="#22d3ee" stroke-opacity=".12" stroke-width="1">
+    <path d="M0 250H560"/>
+    <path d="M80 250L40 300M200 250L180 300M320 250L340 300M440 250L480 300"/>
+  </g>
+
+  <!-- домик -->
+  <g stroke="url(#d-line)" stroke-width="2.5" stroke-linejoin="round" filter="url(#d-glow)">
+    <path d="M160 250V150l80-56 80 56v100"/>
+    <path d="M126 150l114-80 114 80" stroke-opacity=".7"/>
+    <path d="M196 250v-52h34v52"/>
+  </g>
+  <g fill="#67e8f9" fill-opacity=".8">
+    <rect x="252" y="162" width="34" height="28" rx="3"/>
+    <rect x="176" y="162" width="26" height="22" rx="3"/>
+  </g>
+  <g fill="#a78bfa" fill-opacity=".5">
+    <rect x="300" y="162" width="20" height="22" rx="3"/>
+  </g>
+
+  <!-- труба и дым -->
+  <g stroke="#a78bfa" stroke-width="2.5" filter="url(#d-glow)" stroke-linecap="round">
+    <path d="M320 118v-26"/>
+    <path d="M330 92c8-8-6-14 2-22" stroke-opacity=".7"/>
+  </g>
+
+  <!-- забор -->
+  <g stroke="#22d3ee" stroke-width="2" stroke-opacity=".85" filter="url(#d-glow)">
+    <path d="M0 250V196H160"/>
+    <path d="M440 196h120v54"/>
+    <path d="M0 214h160M400 214h160" stroke-opacity=".45"/>
+    <path d="M22 196v-14l10-8 10 8v14M62 196v-14l10-8 10 8v14M102 196v-14l10-8 10 8v14M142 196v-14l10-8 10 8v14" stroke-opacity=".55"/>
+    <path d="M470 196v-14l10-8 10 8v14M510 196v-14l10-8 10 8v14M550 196v-14l10-8 10 8v14" stroke-opacity=".55"/>
+  </g>
+
+  <!-- калитка -->
+  <g filter="url(#d-glow)">
+    <path d="M352 250V178l40-14 40 14v72" stroke="#67e8f9" stroke-width="2.5" fill="#0b1224"/>
+    <path d="M352 196h80" stroke="#22d3ee" stroke-width="1.6" stroke-opacity=".6"/>
+    <rect x="362" y="204" width="16" height="22" rx="4" fill="#0b1224" stroke="#67e8f9" stroke-width="1.8"/>
+  </g>
+  <g stroke="#67e8f9" stroke-width="1.8" stroke-opacity=".8" filter="url(#d-glow)">
+    <path d="M388 208a20 20 0 0 1 0 28"/>
+    <path d="M398 200a32 32 0 0 1 0 44"/>
+  </g>
+
+  <!-- карта -->
+  <g transform="translate(84 112) rotate(-8)" filter="url(#d-glow)">
+    <rect width="72" height="46" rx="7" fill="#0b1224" stroke="url(#d-line)" stroke-width="2"/>
+    <rect x="8" y="8" width="16" height="12" rx="3" fill="#22d3ee" fill-opacity=".8"/>
+    <rect x="8" y="27" width="38" height="4" rx="2" fill="#a78bfa" fill-opacity=".8"/>
+  </g>
+
+  <rect x="0" y="250" width="560" height="50" fill="#22d3ee" fill-opacity=".06"/>
+</svg>

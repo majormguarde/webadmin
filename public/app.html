@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Панель управления — Guardee Admin</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/app.css?v=55">
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <i class="bi bi-shield-lock-fill me-1"></i> <span class="brand-name">GUARDEE</span>
+      <small>панель управления</small>
+    </div>
+    <nav class="nav flex-column">
+      <a class="nav-link" href="#/overview" data-route="overview" title="Обзор"><i class="bi bi-grid-1x2"></i><span class="nav-text">Обзор</span></a>
+      <a class="nav-link" href="#/people" data-route="people" title="Люди"><i class="bi bi-people"></i><span class="nav-text">Люди</span></a>
+      <a class="nav-link" href="#/cars" data-route="cars" title="Машины"><i class="bi bi-car-front"></i><span class="nav-text">Машины</span></a>
+      <a class="nav-link" href="#/cards" data-route="cards" title="Карты"><i class="bi bi-credit-card-2-front"></i><span class="nav-text">Карты</span></a>
+      <a class="nav-link" href="#/deps" data-route="deps" title="Отделы"><i class="bi bi-diagram-3"></i><span class="nav-text">Отделы</span></a>
+      <a class="nav-link" href="#/profiles" data-route="profiles" title="Профили"><i class="bi bi-person-badge"></i><span class="nav-text">Профили</span></a>
+      <a class="nav-link" href="#/devices" data-route="devices" title="Оборудование"><i class="bi bi-hdd-network"></i><span class="nav-text">Оборудование</span></a>
+      <a class="nav-link" href="#/help" data-route="help" title="Помощь"><i class="bi bi-journal-text"></i><span class="nav-text">Помощь</span></a>
+    </nav>
+    <div class="side-footer">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="who text-truncate"><i class="bi bi-person-circle me-1"></i><span id="whoami">—</span></div>
+        <a class="btn btn-sm btn-outline-light" href="/help" target="_blank" rel="noopener" title="Помощь и F.A.Q.">
+          <i class="bi bi-question-circle"></i>
+        </a>
+        <button class="btn btn-sm btn-outline-light" id="logoutBtn" title="Выйти">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button type="button" class="btn btn-sm btn-ghost side-toggle-btn" id="sidebarToggle" title="Свернуть / развернуть меню">
+        <i class="bi bi-list"></i>
+      </button>
+      <h1 id="pageTitle">Обзор</h1>
+      <div class="ms-auto d-flex gap-2">
+        <a class="btn btn-sm btn-ghost" href="/" target="_blank" rel="noopener">
+          <i class="bi bi-box-arrow-up-right me-1"></i><span class="d-none d-md-inline">Лендинг</span>
+        </a>
+        <button class="btn btn-sm btn-ghost" id="reloadBtn" title="Обновить">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+      </div>
+    </div>
+    <div class="content" id="view"></div>
+  </div>
+</div>
+
+<!-- ==================== Карточка человека ==================== -->
+<div class="modal fade" id="personDetailModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Карточка человека</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="personDetailBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-bs-dismiss="modal">Закрыть</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Форма человека ==================== -->
+<div class="modal fade" id="personFormModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="personForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="personFormTitle">Новый человек</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="pf-peopleid">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Фамилия *</label>
+              <input class="form-control" id="pf-lname" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Имя</label>
+              <input class="form-control" id="pf-fname">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Отчество</label>
+              <input class="form-control" id="pf-sname">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Отдел</label>
+              <select class="form-select" id="pf-depid"><option value="">— не указан —</option></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Должность</label>
+              <input class="form-control" id="pf-post">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Табельный №</label>
+              <input class="form-control" id="pf-tabnum">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">E-mail</label>
+              <input class="form-control" id="pf-email" type="email">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Адрес</label>
+              <div class="row g-2">
+                <div class="col-md-5">
+                  <select class="form-select" id="pf-street"><option value="">— улица —</option></select>
+                </div>
+                <div class="col-md-3">
+                  <select class="form-select" id="pf-house"><option value="">— дом —</option></select>
+                </div>
+                <div class="col-md-2">
+                  <input class="form-control" id="pf-kv" placeholder="кв." autocomplete="off">
+                </div>
+                <div class="col-md-2">
+                  <button type="button" class="btn btn-ghost w-100" id="pf-addr-reset" title="Очистить адрес"><i class="bi bi-x-circle me-1"></i>Сброс</button>
+                </div>
+              </div>
+              <input class="form-control mt-2" id="pf-address" placeholder="Адрес целиком — можно править вручную">
+              <div class="form-text">Улица и дом подставляются из справочника базы; в адрес сохраняется собранная строка.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Паспорт</label>
+              <input class="form-control" id="pf-passport">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Примечание</label>
+              <textarea class="form-control" id="pf-resume" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-brand" id="personSaveBtn"><i class="bi bi-check2 me-1"></i>Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Форма карты ==================== -->
+<div class="modal fade" id="cardModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="cardForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="cardFormTitle">Новая карта</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="cf-cardsid">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Номер карты *</label>
+              <input class="form-control" id="cf-cardnum" inputmode="numeric" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Профиль доступа</label>
+              <select class="form-select" id="cf-profileid"><option value="">— не указан —</option></select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Владелец</label>
+              <div class="picker-wrap">
+                <input class="form-control" id="cf-person" placeholder="Начните вводить фамилию…" autocomplete="off">
+                <div class="picker-list d-none" id="cf-personList"></div>
+              </div>
+              <input type="hidden" id="cf-peopleid">
+              <div class="form-text" id="cf-personHint">Не выбран</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Статус</label>
+              <select class="form-select" id="cf-actived">
+                <option value="1">Активна</option>
+                <option value="0">Заблокирована</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Тип карты</label>
+              <input class="form-control" id="cf-cardtype" inputmode="numeric" value="0">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Открыта</label>
+              <input class="form-control" id="cf-opendate" type="date">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Закрыта</label>
+              <input class="form-control" id="cf-closedate" type="date">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Пульт / комментарий</label>
+              <input class="form-control" id="cf-comments">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-brand" id="cardSaveBtn"><i class="bi bi-check2 me-1"></i>Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Форма машины ==================== -->
+<div class="modal fade" id="carModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="carForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="carFormTitle">Новая машина</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="carf-carid">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Госномер *</label>
+              <input class="form-control text-uppercase" id="carf-statenum" placeholder="А123ВС77" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Марка</label>
+              <select class="form-select" id="carf-brand"><option value="">— не указана —</option></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Модель</label>
+              <select class="form-select" id="carf-model"><option value="">— не указана —</option></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Цвет</label>
+              <select class="form-select" id="carf-color"><option value="">— не указан —</option></select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Владелец</label>
+              <div class="picker-wrap">
+                <input class="form-control" id="carf-person" placeholder="Начните вводить фамилию…" autocomplete="off">
+                <div class="picker-list d-none" id="carf-personList"></div>
+              </div>
+              <input type="hidden" id="carf-peopleid">
+              <div class="form-text" id="carf-personHint">Не выбран</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-brand" id="carSaveBtn"><i class="bi bi-check2 me-1"></i>Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Отдел ==================== -->
+<div class="modal fade" id="depModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="depForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="depFormTitle">Новый отдел</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="df-depid">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Название *</label>
+              <input class="form-control" id="df-name" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Родительский отдел</label>
+              <select class="form-select" id="df-parentid"><option value="">— нет —</option></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Профиль доступа</label>
+              <select class="form-select" id="df-profid"><option value="">— не указан —</option></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">E-mail</label>
+              <input class="form-control" id="df-email" type="email">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Дней</label>
+              <input class="form-control" id="df-days" inputmode="numeric" value="31">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Этаж</label>
+              <input class="form-control" id="df-hostelfloor" inputmode="numeric" value="-1">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-brand" id="depSaveBtn"><i class="bi bi-check2 me-1"></i>Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Профиль ==================== -->
+<div class="modal fade" id="profileModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="profileForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="profileFormTitle">Новый профиль</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="prf-profileid">
+          <div class="mb-3">
+            <label class="form-label">Название *</label>
+            <input class="form-control" id="prf-name" required>
+          </div>
+          <div>
+            <label class="form-label">Тип</label>
+            <select class="form-select" id="prf-type">
+              <option value="0">Обычный</option>
+              <option value="1">Блокировка</option>
+              <option value="2">Круглосуточный</option>
+            </select>
+          </div>
+          <div class="mt-4 d-none" id="profileZonesBlock">
+            <div class="fw-semibold mb-1"><i class="bi bi-clock-history me-1"></i>Временные зоны</div>
+            <div class="small text-muted-2 mb-2">Набор зон контроллеров, который даёт этот профиль: где и в какие часы карта открывает доступ.</div>
+            <div id="profileZones"></div>
+            <div class="d-flex flex-wrap gap-2 mt-2 align-items-center">
+              <select class="form-select form-select-sm" id="profileZoneSelect" style="max-width:460px">
+                <option value="">— выберите зону контроллера —</option>
+              </select>
+              <button type="button" class="btn btn-sm btn-brand" id="profileZoneAddBtn"><i class="bi bi-plus-lg me-1"></i>Добавить зону</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-brand" id="profileSaveBtn"><i class="bi bi-check2 me-1"></i>Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Конвертер ==================== -->
+<div class="modal fade" id="convModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="convForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="convFormTitle">Конвертер</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="cvf-convid">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">Название</label>
+              <input class="form-control" id="cvf-name">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Задействован</label>
+              <select class="form-select" id="cvf-unbaund">
+                <option value="0">Да</option>
+                <option value="1">Нет</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="text-muted-2 small mt-4 mb-2">Заполняется сервером — изменить нельзя</div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Номер (CVTNUM)</label>
+              <input class="form-control" id="cvf-cvtnum" readonly>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Host</label>
+              <input class="form-control" id="cvf-host" readonly>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Прошивка</label>
+              <input class="form-control" id="cvf-fwversion" readonly title="Вычисляется из поля FWVER">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Режим (FMODE)</label>
+              <input class="form-control" id="cvf-fmode" readonly>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Активен</label>
+              <input class="form-control" id="cvf-factive" readonly>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">MAXCTRL</label>
+              <input class="form-control" id="cvf-maxctrl" readonly>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">MAXKEYS</label>
+              <input class="form-control" id="cvf-maxkeys" readonly>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-brand" id="convSaveBtn"><i class="bi bi-check2 me-1"></i>Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Контроллер ==================== -->
+<div class="modal fade" id="contrModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="contrForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="contrFormTitle">Новый контроллер</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="ctf-contrid">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Конвертер</label>
+              <select class="form-select" id="ctf-convid" disabled><option value="">— не привязан —</option></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Название *</label>
+              <input class="form-control" id="ctf-name" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Адрес (ADDR)</label>
+              <input class="form-control" id="ctf-addr" readonly>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Серийный номер</label>
+              <input class="form-control" id="ctf-serialnum" readonly>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Модель</label>
+              <input class="form-control" id="ctf-model" readonly title="Определяется по типу контроллера (CTRLTYPE)">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Прошивка</label>
+              <input class="form-control" id="ctf-fwver">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Режим</label>
+              <input class="form-control" id="ctf-mode" inputmode="numeric" value="0">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Задействован</label>
+              <select class="form-select" id="ctf-unbaund"><option value="0">Да</option><option value="1">Нет</option></select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Активен</label>
+              <select class="form-select" id="ctf-factive" disabled><option value="0">Нет</option><option value="1">Да</option></select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Две зоны</label>
+              <select class="form-select" id="ctf-dualzones" disabled><option value="0">Нет</option><option value="1">Да</option></select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">EXT-режимы</label>
+              <select class="form-select" id="ctf-extmodes" disabled><option value="0">Нет</option><option value="1">Да</option></select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Два банка</label>
+              <select class="form-select" id="ctf-dualbank" disabled><option value="0">Нет</option><option value="1">Да</option></select>
+            </div>
+          </div>
+
+          <div class="mt-4 d-none" id="contrReadersBlock">
+            <div class="fw-semibold mb-2"><i class="bi bi-broadcast-pin me-1"></i>Считыватели</div>
+            <div id="contrReaders"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-brand" id="contrSaveBtn"><i class="bi bi-check2 me-1"></i>Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Контроллеры конвертера ==================== -->
+<div class="modal fade" id="convContrsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="convContrsTitle">Контроллеры конвертера</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="convContrsBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Закрыть</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ==================== Склейка выбранных машин ==================== -->
+<div class="modal fade" id="carMergeModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="carMergeForm">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-intersect me-1"></i>Склеить машины</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="text-muted-2 small mb-3">Выберите машину, к которой приклеиваем остальные.</div>
+          <div id="carMergeList"></div>
+          <div class="text-muted-2 small" id="carMergeHint"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-brand" id="carMergeSubmitBtn"><i class="bi bi-intersect me-1"></i>Склеить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- ==================== Телефон ==================== -->
+<div class="modal fade" id="phoneModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="phoneForm">
+        <div class="modal-header">
+          <h5 class="modal-title">Телефон</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="pnf-id">
+          <div class="mb-3">
+            <label class="form-label">Номер *</label>
+            <input class="form-control" id="pnf-phone" placeholder="+7 (___) ___-__-__" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Тип</label>
+            <select class="form-select" id="pnf-type">
+              <option value="0">Мобильный</option>
+              <option value="1">Рабочий</option>
+              <option value="2">Домашний</option>
+              <option value="3">Другой</option>
+            </select>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="pnf-primary">
+            <label class="form-check-label" for="pnf-primary">основной номер</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-brand" id="phoneSaveBtn"><i class="bi bi-check2 me-1"></i>Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- ==================== Раздел журнала ==================== -->
+<div class="modal fade" id="faqCatModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="faqCatForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="faqCatTitle">Раздел журнала</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="fcf-id">
+          <div class="mb-3">
+            <label class="form-label">Название раздела *</label>
+            <input class="form-control" id="fcf-title" required maxlength="120">
+          </div>
+          <div>
+            <label class="form-label">Иконка</label>
+            <select class="form-select" id="fcf-icon">
+              <option value="bi-journal-text">журнал</option>
+              <option value="bi-speedometer2">обзор</option>
+              <option value="bi-people">люди</option>
+              <option value="bi-credit-card-2-front">карты</option>
+              <option value="bi-car-front">машины</option>
+              <option value="bi-telephone">телефон</option>
+              <option value="bi-diagram-3">отделы</option>
+              <option value="bi-person-badge">профили</option>
+              <option value="bi-hdd-stack">оборудование</option>
+              <option value="bi-database-check">данные</option>
+              <option value="bi-shield-lock">доступ</option>
+              <option value="bi-tools">эксплуатация</option>
+              <option value="bi-window">лендинг</option>
+              <option value="bi-question-circle">вопрос</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-brand">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Вопрос журнала ==================== -->
+<div class="modal fade" id="faqItemModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <form id="faqItemForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="faqItemTitle">Вопрос журнала</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="fif-id">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">Раздел *</label>
+              <select class="form-select" id="fif-cat" required></select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Версия</label>
+              <input class="form-control" id="fif-since" maxlength="20" placeholder="например 1.2">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Вопрос *</label>
+              <input class="form-control" id="fif-question" required maxlength="300" placeholder="Например: Как передать карту другому жильцу?">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Ответ *</label>
+              <textarea class="form-control" id="fif-answer" rows="5" required maxlength="4000"></textarea>
+              <div class="form-text">Пишите по делу: что делает, где найти, что нажать.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-brand">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Передача карты ==================== -->
+<div class="modal fade" id="cardTransferModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Передать карту</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="small text-muted-2 mb-3" id="ctTransferInfo"></div>
+        <label class="form-label">Кому передать</label>
+        <input class="form-control" id="ctSearch" placeholder="ФИО, адрес, пульт или телефон" autocomplete="off">
+        <div id="ctResults" class="mt-2" style="max-height:280px;overflow:auto"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+        <button type="button" class="btn btn-brand" id="ctSubmit" disabled><i class="bi bi-arrow-left-right me-1"></i>Передать</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ==================== Жильцы дома ==================== -->
+<div class="modal fade" id="houseResidentsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="houseResidentsTitle">Жильцы дома</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        <div class="p-3 border-bottom d-flex flex-wrap gap-2 align-items-center">
+          <span class="small text-muted-2" id="houseResidentsHint"></span>
+          <button type="button" class="btn btn-sm btn-ghost ms-auto" id="houseMergeBtn" disabled>
+            <i class="bi bi-intersect me-1"></i>Склеить выбранные
+            <span class="badge badge-soft ms-1" id="houseMergeCount">0</span>
+          </button>
+        </div>
+        <div id="houseResidentsBody"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Закрыть</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ==================== Склейка выбранных людей ==================== -->
+<div class="modal fade" id="mergeModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="mergeForm">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-intersect me-1"></i>Склеить записи</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="text-muted-2 small mb-3">Выберите запись, к которой приклеиваем остальные.</div>
+          <div id="mergeList"></div>
+          <div class="text-muted-2 small" id="mergeHint"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-brand" id="mergeSubmitBtn"><i class="bi bi-intersect me-1"></i>Склеить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- ==================== Подтверждение ==================== --><div class="modal fade" id="confirmModal" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-body">
+        <div class="fw-semibold mb-2" id="confirmTitle">Подтвердите действие</div>
+        <div class="text-muted-2 small" id="confirmText"></div>
+      </div>
+      <div class="modal-footer py-2">
+        <button class="btn btn-sm btn-ghost" data-bs-dismiss="modal">Отмена</button>
+        <button class="btn btn-sm btn-danger" id="confirmOk">Удалить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="plan-tip" id="planTip" role="tooltip" aria-hidden="true"></div>
+
+<script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js?v=55"></script>
+<script src="/js/app.js?v=55"></script>
+</body>
+</html>

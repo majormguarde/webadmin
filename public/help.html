@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Помощь и частые вопросы — Guardee Admin</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/help.css?v=1">
+</head>
+<body>
+  <div class="hp-bg"></div>
+
+  <header class="hp-top">
+    <a href="/" class="hp-brand">
+      <span class="hp-logo"><i class="bi bi-shield-lock"></i></span>
+      <span>
+        <span class="hp-brand-name">Guardee Admin</span>
+        <span class="hp-brand-sub">помощь и частые вопросы</span>
+      </span>
+    </a>
+    <div class="hp-top-actions">
+      <span class="hp-version" id="hpVersion"></span>
+      <a href="/" class="hp-btn hp-btn-ghost"><i class="bi bi-house-door"></i> На главную</a>
+      <a href="/app" class="hp-btn hp-btn-primary"><i class="bi bi-speedometer2"></i> В панель</a>
+    </div>
+  </header>
+
+  <main class="hp-wrap">
+    <section class="hp-hero">
+      <h1>Что умеет панель</h1>
+      <p class="hp-lead">
+        Полный журнал возможностей приложения: <span id="hpTotals"></span>.
+        Ищите по слову — например «склейка», «карта», «телефон», «профиль».
+      </p>
+      <div class="hp-search">
+        <i class="bi bi-search"></i>
+        <input type="search" id="hpSearch" placeholder="Найти возможность или вопрос…" autocomplete="off">
+        <button type="button" id="hpClear" class="hp-search-clear" title="Очистить"><i class="bi bi-x-lg"></i></button>
+      </div>
+    </section>
+
+    <div class="hp-layout">
+      <nav class="hp-nav" id="hpNav" aria-label="Категории"></nav>
+      <div class="hp-content" id="hpContent"></div>
+    </div>
+
+    <section class="hp-note">
+      <i class="bi bi-info-circle"></i>
+      <div>
+        Журнал ведётся вместе с разработкой: список возможностей хранится в
+        <code>public/js/features-data.js</code>, из него собирается эта страница и
+        документ <code>docs/FEATURES.md</code>. Если что-то из описанного не работает —
+        обновите страницу с Ctrl+F5, это самая частая причина.
+      </div>
+    </section>
+  </main>
+
+  <footer class="hp-foot">
+    <span>Guardee Admin — панель управления доступом</span>
+    <span class="hp-dot">·</span>
+    <a href="/">Лендинг</a>
+    <span class="hp-dot">·</span>
+    <a href="/login">Вход</a>
+  </footer>
+
+  <script src="/js/features-data.js"></script>
+  <script src="/js/help.js?v=1"></script>
+</body>
+</html>
