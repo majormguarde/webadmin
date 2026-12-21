@@ -398,3 +398,7 @@ body.sidebar-collapsed .sidebar .side-footer > div { flex-direction: column; gap
 .table-clean thead th .col-resize:hover,
 .table-clean thead th .col-resize.dragging { background: rgba(79, 70, 229, .35); }
 body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-select: none; }
+
+.table-clean thead th[data-sort].sort-active { color: var(--brand-dark); }
+.table-clean thead th[data-sort].sort-active[data-dir="asc"]::after { content: ' ↑'; }
+.table-clean thead th[data-sort].sort-active[data-dir="desc"]::after { content: ' ↓'; }

@@ -18,7 +18,8 @@ const SORTS = {
   lname: 'p.LNAME',
   peopleid: 'p.PEOPLEID',
   dep: 'd.NAME',
-  profile: 'pr.NAME'
+  profile: 'pr.NAME',
+  address: 'coalesce(trim(p.ADDRESS), \'\')'
 };
 
 function paging(req) {
@@ -139,8 +140,19 @@ router.get('/filter-counts', async (req, res, next) => {
 router.get('/', async (req, res, next) => {
   try {
     const { size, page, offset } = paging(req);
-    const sortKey = SORTS[req.query.sort] || SORTS.lname;
+    const sortName = String(req.query.sort || 'lname');
+    const sortKey = SORTS[sortName] || SORTS.lname;
     const dir = String(req.query.dir).toLowerCase() === 'desc' ? 'desc' : 'asc';
+
+    /* по адресу — с добором по человеку; пустые адреса в конце */
+    let orderBy;
+    if (sortName === 'address') {
+      orderBy = `case when coalesce(trim(p.ADDRESS), '') = '' then 1 else 0 end asc, coalesce(trim(p.ADDRESS), '') ${dir}, p.LNAME ${dir}, p.FNAME ${dir}, p.SNAME ${dir}`;
+    } else if (sortName === 'lname') {
+      orderBy = `${sortKey} ${dir}, p.FNAME ${dir}, p.SNAME ${dir}, p.PEOPLEID asc`;
+    } else {
+      orderBy = `${sortKey} ${dir}, p.LNAME asc, p.FNAME asc, p.SNAME asc`;
+    }
     const pointId = parseInt(req.query.point, 10) || 0;
     const field = String(req.query.field || 'all');
     const { sql: where, params } = whereClause(String(req.query.q || '').trim(), parseInt(req.query.dep, 10) || 0, pointId, field);
@@ -169,7 +181,7 @@ router.get('/', async (req, res, next) => {
        left join DEP d on d.DEPID = p.DEPID
        left join PROFILE pr on pr.PROFILEID = p.PROFILEID
        ${where}
-       order by ${sortKey} ${dir}`,
+       order by ${orderBy}`,
       params
     );
 

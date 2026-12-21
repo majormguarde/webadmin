@@ -691,7 +691,7 @@
                 <th style="width:70px">ID</th>
                 <th class="clickable" data-sort="lname">Человек</th>
                 <th class="clickable" data-sort="dep">Отдел</th>
-                <th>Адрес</th>
+                <th class="clickable" data-sort="address">Адрес</th>
                 <th style="width:70px" title="Карты">Карт</th>
                 <th style="width:70px" title="Машины">Машин</th>
                 <th title="Все телефоны жильца">Телефоны</th>
@@ -875,6 +875,15 @@
     modal('merge').show();
   }
 
+  function markSortHeaders(scope, sort, dir) {
+    if (!scope) return;
+    scope.querySelectorAll('[data-sort]').forEach((th) => {
+      const active = th.getAttribute('data-sort') === sort;
+      th.classList.toggle('sort-active', active);
+      if (active) th.setAttribute('data-dir', dir); else th.removeAttribute('data-dir');
+    });
+  }
+
   async function loadPeople() {
     const p = state.people;
     const body = $('peopleBody');
@@ -884,9 +893,11 @@
       const d = await API.get(`/people?q=${encodeURIComponent(p.q)}&field=${p.field || 'all'}&dep=${p.dep || ''}&point=${p.point || ''}&page=${p.page}&size=${p.size}&sort=${p.sort}&dir=${p.dir}`);
       p.rows = d.rows;
       loadFilterCounts(p.q, p.dep, p.point);
+      markSortHeaders($('view'), p.sort, p.dir);
       if (!d.rows.length) {
         body.innerHTML = `<tr><td colspan="9" class="empty-state"><i class="bi bi-people"></i>Никого не найдено</td></tr>`;
       } else {
+        markSortHeaders($('view'), p.sort, p.dir);
         body.innerHTML = d.rows.map((r) => `
           <tr data-id="${r.peopleid}" data-name="${esc(fio(r.lname, r.fname, r.sname))}" class="clickable">
             <td><input type="checkbox" class="form-check-input people-check" value="${r.peopleid}" ${state.people.selected.has(r.peopleid) ? 'checked' : ''}></td>
