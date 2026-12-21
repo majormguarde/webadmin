@@ -265,12 +265,20 @@ router.post('/merge', async (req, res, next) => {
       );
       await tx.query(`delete from PEOPLE_CARS where PEOPLEID in (${dph})`, dups);
 
-      /* телефоны: сначала убираем те, что уже есть у оставляемой записи (PHONE_NORM уникален) */
+      /* телефоны: уникален (PEOPLEID, PHONE_NORM), поэтому сначала убираем конфликты —
+         и с телефонами оставляемой записи, и между самими склеиваемыми записями */
       await tx.query(
         `delete from PEOPLE_PHONES
           where PEOPLEID in (${dph})
             and PHONE_NORM in (select PHONE_NORM from PEOPLE_PHONES where PEOPLEID = ?)`,
         [...dups, keepId]
+      );
+      await tx.query(
+        `delete from PEOPLE_PHONES
+          where PEOPLEID in (${dph})
+            and ID not in (select min(ID) from PEOPLE_PHONES
+                            where PEOPLEID in (${dph}) group by PHONE_NORM)`,
+        [...dups, ...dups]
       );
       await tx.query(`update PEOPLE_PHONES set PEOPLEID = ? where PEOPLEID in (${dph})`, [keepId, ...dups]);
       /* основной телефон должен остаться один */
