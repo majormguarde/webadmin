@@ -1192,10 +1192,13 @@
       if (tab === 'parking') {
         const d = await API.get(`/people/${person.id}/parking?page=${person.parking.page}&size=${person.parking.size}`);
         person.parking.total = d.total;
-        host.innerHTML = addBar('personAddParkingBtn', 'Прикрепить паркоместо') + (d.rows.length ? `
+        host.innerHTML = `<div class="p-2 d-flex justify-content-end gap-2 border-bottom">
+            <button type="button" class="btn btn-sm btn-ghost" id="personAddParkingBtn"><i class="bi bi-link-45deg me-1"></i>Прикрепить существующее</button>
+            <button type="button" class="btn btn-sm btn-brand" id="personNewParkingBtn"><i class="bi bi-plus-lg me-1"></i>Новое паркоместо</button>
+          </div>` + (d.rows.length ? `
           <div class="table-scroll">
             <table data-colw="person-parking" class="table table-clean mb-0">
-              <thead><tr><th>Место</th><th style="width:70px">Линия</th><th style="width:100px">Площадь, м²</th><th>Описание</th><th style="width:90px"></th></tr></thead>
+              <thead><tr><th>Место</th><th style="width:70px">Линия</th><th style="width:100px">Площадь, м²</th><th>Описание</th><th style="width:150px"></th></tr></thead>
               <tbody>
                 ${d.rows.map((g) => `
                   <tr>
@@ -1204,6 +1207,8 @@
                     <td class="small">${g.square ? Number(g.square).toLocaleString('ru-RU') : '—'}</td>
                     <td class="small text-muted-2">${esc(g.descript || '—')}${g.notes ? ' · ' + esc(g.notes) : ''}</td>
                     <td class="text-end text-nowrap">
+                      <button type="button" class="btn btn-sm btn-ghost" data-parking-edit="${g.garageid}" title="Изменить паркоместо"><i class="bi bi-pencil"></i></button>
+                      <button type="button" class="btn btn-sm btn-ghost" data-parking-transfer="${g.garageid}" data-parking-num="${esc(g.number)}" title="Передать другому жильцу"><i class="bi bi-arrow-left-right"></i></button>
                       <button type="button" class="btn btn-sm btn-ghost text-danger" data-parking-detach="${g.garageid}" title="Открепить паркоместо"><i class="bi bi-x-lg"></i></button>
                     </td>
                   </tr>`).join('')}
@@ -1213,6 +1218,13 @@
           : '<div class="empty-state"><i class="bi bi-p-square"></i>Паркомест нет</div>');
         bindPager(host, (page) => { person.parking.page = page; loadPersonTab(); });
         $('personAddParkingBtn').onclick = () => openParkingLink('people', person.id);
+        $('personNewParkingBtn').onclick = () => openParkingForm(null, { peopleid: person.id });
+        host.querySelectorAll('[data-parking-edit]').forEach((btn) => {
+          btn.onclick = () => openParkingForm(Number(btn.getAttribute('data-parking-edit')));
+        });
+        host.querySelectorAll('[data-parking-transfer]').forEach((btn) => {
+          btn.onclick = () => openParkingTransfer(Number(btn.getAttribute('data-parking-transfer')), person.id, btn.getAttribute('data-parking-num'), person.name);
+        });
         host.querySelectorAll('[data-parking-detach]').forEach((btn) => {
           btn.onclick = async () => {
             try {
@@ -1384,6 +1396,8 @@ function parkingStateBadge(state) {
 }
 
 const parkingLink = { mode: 'garage', garageId: 0, peopleId: 0, search: '', timer: null };
+const parkingFormCtx = { peopleid: 0 };
+const parkingTransfer = { garageId: 0, fromPeopleId: 0, toPeopleId: 0, timer: null };
 
 async function renderParking() {
   const view = $('view');
@@ -1480,9 +1494,10 @@ async function loadParking() {
   }
 }
 
-function openParkingForm(id) {
+function openParkingForm(id, opts) {
   const f = $('parkingForm');
   if (!f) return;
+  parkingFormCtx.peopleid = (opts && opts.peopleid) || 0;
   f.reset();
   $('parkingid').value = '';
   $('parkingFormTitle').textContent = id ? 'Паркоместо' : 'Новое паркоместо';
@@ -1528,6 +1543,7 @@ async function loadParkingLink() {
         ? d.owners.map((o) => `
           <div class="d-flex align-items-center gap-2 p-2 border rounded mb-2">
             <div class="small flex-grow-1">${esc(fio(o.lname, o.fname, o.sname))} <span class="text-muted-2">ID ${o.peopleid}</span></div>
+            <button type="button" class="btn btn-sm btn-ghost" data-pl-transfer-people="${o.peopleid}" data-pl-garage-num="${esc(d.garage.number)}" data-pl-name="${esc(fio(o.lname, o.fname, o.sname))}" title="Передать другому жильцу"><i class="bi bi-arrow-left-right"></i></button>
             <button type="button" class="btn btn-sm btn-ghost text-danger" data-pl-unlink-people="${o.peopleid}" title="Открепить"><i class="bi bi-x-lg"></i></button>
           </div>`).join('')
         : '<div class="text-muted-2 small mb-3">Пока никто не прикреплён</div>';
@@ -1599,6 +1615,7 @@ $('parkingForm').addEventListener('submit', async (e) => {
     STATE: Number($('park-state').value || 0),
     DESCRIPT: $('park-descript').value.trim()
   };
+  if (!id && parkingFormCtx.peopleid) payload.PEOPLEID = parkingFormCtx.peopleid;
   if (!payload.NUMBER) return toast('Укажите номер паркоместа', true);
   const btn = $('parkingSaveBtn');
   btn.disabled = true;
@@ -1607,6 +1624,7 @@ $('parkingForm').addEventListener('submit', async (e) => {
     else await API.post('/parking', payload);
     modal('parkingForm').hide();
     toast(id ? 'Сохранено' : 'Паркоместо добавлено');
+    if (person.detailOpen) openPerson(person.id, true);
     if (state.route === 'parking') loadParking();
   } catch (ex) {
     toast(ex.message, true);
@@ -1631,6 +1649,14 @@ $('parkLinkList').addEventListener('click', async (e) => {
       await API.post('/parking/' + parkingLink.garageId + '/attach', { PEOPLEID: Number(btn.getAttribute('data-pl-link-people')) });
     } else if (btn.hasAttribute('data-pl-unlink-people')) {
       await API.del('/parking/' + parkingLink.garageId + '/attach/' + btn.getAttribute('data-pl-unlink-people'));
+    } else if (btn.hasAttribute('data-pl-transfer-people')) {
+      const gid = parkingLink.garageId;
+      const fromId = Number(btn.getAttribute('data-pl-transfer-people'));
+      const gnum = btn.getAttribute('data-pl-garage-num');
+      const oname = btn.getAttribute('data-pl-name');
+      modal('parkingLink').hide();
+      openParkingTransfer(gid, fromId, gnum, oname);
+      return;
     } else if (btn.hasAttribute('data-pl-link-garage')) {
       await API.post('/people/' + parkingLink.peopleId + '/parking', { GARAGEID: Number(btn.getAttribute('data-pl-link-garage')) });
     } else if (btn.hasAttribute('data-pl-unlink-garage')) {
@@ -1644,6 +1670,67 @@ $('parkLinkList').addEventListener('click', async (e) => {
     if (state.route === 'parking') loadParking();
   } catch (ex) {
     toast(ex.message, true);
+  }
+});
+
+/* ---------- Передача паркоместа другому жильцу ---------- */
+function openParkingTransfer(garageId, fromPeopleId, garageNumber, ownerName) {
+  parkingTransfer.garageId = garageId;
+  parkingTransfer.fromPeopleId = fromPeopleId;
+  parkingTransfer.toPeopleId = 0;
+  $('ptInfo').innerHTML = `Паркоместо № <b>${esc(garageNumber || '')}</b> — сейчас у ${esc(ownerName || 'жильца')}`;
+  $('ptSearch').value = '';
+  $('ptResults').innerHTML = '<div class="text-muted-2 small">Начните вводить ФИО, адрес или пульт</div>';
+  $('ptSubmit').disabled = true;
+  modal('parkingTransfer').show();
+  setTimeout(() => $('ptSearch').focus(), 300);
+  searchParkingTransferPeople('');
+}
+
+async function searchParkingTransferPeople(q) {
+  const host = $('ptResults');
+  host.innerHTML = '<div class="text-muted-2 small">Поиск…</div>';
+  try {
+    const d = await API.get('/people?q=' + encodeURIComponent(q) + '&page=1&size=12');
+    const rows = (d.rows || []).filter((r) => r.peopleid !== parkingTransfer.fromPeopleId);
+    if (!rows.length) { host.innerHTML = '<div class="text-muted-2 small">Никого не найдено</div>'; return; }
+    host.innerHTML = rows.map((r) => `
+      <label class="d-flex align-items-start gap-2 p-2 border rounded mb-2" style="cursor:pointer">
+        <input type="radio" class="form-check-input mt-1" name="ptPerson" value="${r.peopleid}">
+        <span class="small">
+          <span class="fw-semibold">${esc(fio(r.lname, r.fname, r.sname) || 'Без имени')}</span>
+          <span class="text-muted-2">— ${esc(r.address || 'адрес не указан')}</span>
+        </span>
+      </label>`).join('');
+    host.querySelectorAll('input[name="ptPerson"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        parkingTransfer.toPeopleId = Number(radio.value);
+        $('ptSubmit').disabled = false;
+      });
+    });
+  } catch (e) {
+    host.innerHTML = `<div class="text-danger small">${esc(e.message)}</div>`;
+  }
+}
+
+$('ptSearch').addEventListener('input', () => {
+  clearTimeout(parkingTransfer.timer);
+  parkingTransfer.timer = setTimeout(() => searchParkingTransferPeople($('ptSearch').value.trim()), 250);
+});
+
+$('ptSubmit').addEventListener('click', async () => {
+  if (!parkingTransfer.toPeopleId) return;
+  const btn = $('ptSubmit');
+  try {
+    btn.disabled = true;
+    await API.post('/parking/' + parkingTransfer.garageId + '/transfer', { FROM_PEOPLEID: parkingTransfer.fromPeopleId, TO_PEOPLEID: parkingTransfer.toPeopleId });
+    modal('parkingTransfer').hide();
+    toast('Паркоместо передано');
+    if (person.detailOpen) openPerson(person.id, true);
+    if (state.route === 'parking') loadParking();
+  } catch (ex) {
+    toast(ex.message, true);
+    btn.disabled = false;
   }
 });
 

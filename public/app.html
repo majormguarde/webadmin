@@ -6,7 +6,7 @@
   <title>Панель управления — Guardee Admin</title>
   <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
   <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/css/app.css?v=57">
+  <link rel="stylesheet" href="/css/app.css?v=58">
 </head>
 <body>
 
@@ -806,10 +806,32 @@
   </div>
 </div>
 
+<!-- ==================== Передача паркоместа ==================== -->
+<div class="modal fade" id="parkingTransferModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-arrow-left-right me-1"></i>Передать паркоместо</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="small text-muted-2 mb-3" id="ptInfo"></div>
+        <label class="form-label">Кому передать</label>
+        <input class="form-control" id="ptSearch" placeholder="ФИО, адрес, пульт или телефон" autocomplete="off">
+        <div id="ptResults" class="mt-2" style="max-height:280px;overflow:auto"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+        <button type="button" class="btn btn-brand" id="ptSubmit" disabled><i class="bi bi-arrow-left-right me-1"></i>Передать</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="plan-tip" id="planTip" role="tooltip" aria-hidden="true"></div>
 
 <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
-<script src="/js/api.js?v=57"></script>
-<script src="/js/app.js?v=57"></script>
+<script src="/js/api.js?v=58"></script>
+<script src="/js/app.js?v=58"></script>
 </body>
 </html>

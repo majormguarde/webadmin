@@ -263,4 +263,44 @@ router.delete('/:id/attach/:peopleId', async (req, res, next) => {
   }
 });
 
+/* --- Передать паркоместо от одного жильца другому ----------------------------- */
+router.post('/:id/transfer', async (req, res, next) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const b = req.body || {};
+    const fromId = parseInt(b.FROM_PEOPLEID, 10) || 0;
+    const toId = parseInt(b.TO_PEOPLEID, 10) || 0;
+    if (!id || !toId) return res.status(400).json({ error: 'Укажите паркоместо и нового жильца' });
+    if (fromId && fromId === toId) return res.status(400).json({ error: 'Это тот же жилец' });
+
+    const g = await db.queryOne('select GARAGEID from GARAGE where GARAGEID = ?', [id]);
+    if (!g) return res.status(404).json({ error: 'Паркоместо не найдено' });
+    const to = await db.queryOne('select PEOPLEID from PEOPLE where PEOPLEID = ?', [toId]);
+    if (!to) return res.status(404).json({ error: 'Новый жилец не найден' });
+
+    if (fromId) {
+      const link = await db.queryOne('select ID from PEOPLE_GARAGE where PEOPLEID = ? and GARAGEID = ?', [fromId, id]);
+      if (!link) return res.status(404).json({ error: 'Паркоместо не прикреплено к этому жильцу' });
+    }
+
+    const already = await db.queryOne('select ID from PEOPLE_GARAGE where PEOPLEID = ? and GARAGEID = ?', [toId, id]);
+
+    await db.transaction(async (tx) => {
+      if (fromId) {
+        await tx.query('delete from PEOPLE_GARAGE where PEOPLEID = ? and GARAGEID = ?', [fromId, id]);
+      }
+      if (!already) {
+        await tx.query(
+          'insert into PEOPLE_GARAGE (PEOPLEID, GARAGEID, REGISTR, STATUS, NOTES) values (?, ?, current_timestamp, 0, null)',
+          [toId, id]
+        );
+      }
+    });
+
+    res.json({ ok: true, already: !!already });
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;
