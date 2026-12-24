@@ -6,7 +6,7 @@
   <title>Панель управления — Guardee Admin</title>
   <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
   <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="/css/app.css?v=56">
+  <link rel="stylesheet" href="/css/app.css?v=57">
 </head>
 <body>
 
@@ -21,6 +21,7 @@
       <a class="nav-link" href="#/people" data-route="people" title="Люди"><i class="bi bi-people"></i><span class="nav-text">Люди</span></a>
       <a class="nav-link" href="#/cars" data-route="cars" title="Машины"><i class="bi bi-car-front"></i><span class="nav-text">Машины</span></a>
       <a class="nav-link" href="#/cards" data-route="cards" title="Карты"><i class="bi bi-credit-card-2-front"></i><span class="nav-text">Карты</span></a>
+      <a class="nav-link" href="#/parking" data-route="parking" title="Паркоместа"><i class="bi bi-p-square"></i><span class="nav-text">Паркоместа</span></a>
       <a class="nav-link" href="#/deps" data-route="deps" title="Отделы"><i class="bi bi-diagram-3"></i><span class="nav-text">Отделы</span></a>
       <a class="nav-link" href="#/profiles" data-route="profiles" title="Профили"><i class="bi bi-person-badge"></i><span class="nav-text">Профили</span></a>
       <a class="nav-link" href="#/devices" data-route="devices" title="Оборудование"><i class="bi bi-hdd-network"></i><span class="nav-text">Оборудование</span></a>
@@ -737,10 +738,78 @@
   </div>
 </div>
 
+<!-- ==================== Форма паркоместа ==================== -->
+<div class="modal fade" id="parkingFormModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="parkingForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="parkingFormTitle">Новое паркоместо</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="parkingid">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Номер *</label>
+              <input class="form-control" id="park-number" maxlength="11" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Линия</label>
+              <input class="form-control" id="park-line" type="number" min="0" step="1" value="0">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Площадь, м²</label>
+              <input class="form-control" id="park-square" inputmode="decimal" placeholder="например 12,5">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Состояние</label>
+              <select class="form-select" id="park-state">
+                <option value="0">В работе</option>
+                <option value="1">Ремонт</option>
+                <option value="2">Закрыто</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Описание</label>
+              <textarea class="form-control" id="park-descript" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="form-text mt-2">Владельцы (жильцы) прикрепляются кнопкой «жильцы» в строке таблицы.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Отмена</button>
+          <button type="submit" class="btn btn-brand" id="parkingSaveBtn"><i class="bi bi-check2 me-1"></i>Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Привязка паркоместа ==================== -->
+<div class="modal fade" id="parkingLinkModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="parkLinkTitle">Паркоместо</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="small text-muted-2 mb-3" id="parkLinkHint"></div>
+        <input class="form-control" id="parkLinkSearch" placeholder="Найти" autocomplete="off">
+        <div id="parkLinkList" class="mt-3" style="max-height:340px;overflow:auto"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Закрыть</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="plan-tip" id="planTip" role="tooltip" aria-hidden="true"></div>
 
 <script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
-<script src="/js/api.js?v=56"></script>
-<script src="/js/app.js?v=56"></script>
+<script src="/js/api.js?v=57"></script>
+<script src="/js/app.js?v=57"></script>
 </body>
 </html>

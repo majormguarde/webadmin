@@ -174,6 +174,7 @@ router.get('/', async (req, res, next) => {
               (select count(*) from CARDS c where c.PEOPLEID = p.PEOPLEID) as CARDS_CNT,
               (select count(*) from PEOPLE_CARS pc where pc.PEOPLEID = p.PEOPLEID) as CARS_CNT,
               (select count(*) from PEOPLE_PHONES ph where ph.PEOPLEID = p.PEOPLEID) as PHONES_CNT,
+              (select count(*) from PEOPLE_GARAGE pg where pg.PEOPLEID = p.PEOPLEID) as PARKING_CNT,
               (select first 1 ph.PHONE from PEOPLE_PHONES ph
                 where ph.PEOPLEID = p.PEOPLEID
                 order by ph.IS_PRIMARY desc, ph.ID) as PHONE_MAIN
@@ -288,6 +289,20 @@ router.post('/merge', async (req, res, next) => {
             and ID not in (select min(ID) from PEOPLE_PHONES where PEOPLEID = ? and IS_PRIMARY = 1)`,
         [keepId, keepId]
       );
+      /* паркоместа: уникален (PEOPLEID, GARAGEID) — убираем конфликты до переноса */
+      await tx.query(
+        `delete from PEOPLE_GARAGE
+          where PEOPLEID in (${dph})
+            and GARAGEID in (select GARAGEID from PEOPLE_GARAGE where PEOPLEID = ?)`,
+        [...dups, keepId]
+      );
+      await tx.query(
+        `delete from PEOPLE_GARAGE
+          where PEOPLEID in (${dph})
+            and ID not in (select min(ID) from PEOPLE_GARAGE
+                            where PEOPLEID in (${dph}) group by GARAGEID)`,
+        [...dups, ...dups]
+      );
       await tx.query(`update PEOPLE_GARAGE set PEOPLEID = ? where PEOPLEID in (${dph})`, [keepId, ...dups]);
 
       /* задвоения связей */
@@ -390,10 +405,69 @@ router.get('/:id', async (req, res, next) => {
     const counts = {
       cards: Number((await db.queryOne('select count(*) as CNT from CARDS where PEOPLEID = ?', [id])).cnt),
       cars: Number((await db.queryOne('select count(*) as CNT from PEOPLE_CARS where PEOPLEID = ?', [id])).cnt),
-      phones: Number((await db.queryOne('select count(*) as CNT from PEOPLE_PHONES where PEOPLEID = ?', [id])).cnt)
+      phones: Number((await db.queryOne('select count(*) as CNT from PEOPLE_PHONES where PEOPLEID = ?', [id])).cnt),
+      parking: Number((await db.queryOne('select count(*) as CNT from PEOPLE_GARAGE where PEOPLEID = ?', [id])).cnt)
     };
 
     res.json({ person, counts });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/* --- Паркоместа человека ------------------------------------------------------ */
+router.get('/:id/parking', async (req, res, next) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.status(400).json({ error: 'Некорректный ID' });
+    const { size, page, offset } = subPaging(req);
+    const rows = await db.query(
+      `select first ${size} skip ${offset}
+              g.GARAGEID, g.NUMBER, g.LINE, g.SQUARE, g.DESCRIPT, g.STATE,
+              pg.REGISTR, pg.STATUS, pg.NOTES
+         from PEOPLE_GARAGE pg
+         join GARAGE g on g.GARAGEID = pg.GARAGEID
+        where pg.PEOPLEID = ?
+        order by coalesce(g.LINE, 0),
+                 case when trim(g.NUMBER) similar to '[0-9]+' then cast(g.NUMBER as int) else 999999 end,
+                 trim(g.NUMBER)`,
+      [id]
+    );
+    const totalRow = await db.queryOne('select count(*) as CNT from PEOPLE_GARAGE where PEOPLEID = ?', [id]);
+    res.json({ rows, total: totalRow ? Number(totalRow.cnt) : 0, page, size });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/:id/parking', async (req, res, next) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const garageId = parseInt((req.body || {}).GARAGEID, 10);
+    if (!id || !garageId) return res.status(400).json({ error: 'Нужны номера жильца и паркоместа' });
+    const p = await db.queryOne('select PEOPLEID from PEOPLE where PEOPLEID = ?', [id]);
+    if (!p) return res.status(404).json({ error: 'Жилец не найден' });
+    const g = await db.queryOne('select GARAGEID from GARAGE where GARAGEID = ?', [garageId]);
+    if (!g) return res.status(404).json({ error: 'Паркоместо не найдено' });
+    const ex = await db.queryOne('select ID from PEOPLE_GARAGE where PEOPLEID = ? and GARAGEID = ?', [id, garageId]);
+    if (ex) return res.status(409).json({ error: 'Это паркоместо уже прикреплено к этому жильцу' });
+    await db.query(
+      'insert into PEOPLE_GARAGE (PEOPLEID, GARAGEID, REGISTR, STATUS, NOTES) values (?, ?, current_timestamp, 0, null)',
+      [id, garageId]
+    );
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/:id/parking/:garageId', async (req, res, next) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    const garageId = parseInt(req.params.garageId, 10);
+    if (!id || !garageId) return res.status(400).json({ error: 'Некорректные ID' });
+    await db.query('delete from PEOPLE_GARAGE where PEOPLEID = ? and GARAGEID = ?', [id, garageId]);
+    res.json({ ok: true });
   } catch (err) {
     next(err);
   }

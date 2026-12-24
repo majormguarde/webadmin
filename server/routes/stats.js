@@ -14,7 +14,8 @@ router.get('/', async (req, res, next) => {
       counters: {
         people: Number(c.people),
         cars: Number(c.cars),
-        cards: Number(c.cards)
+        cards: Number(c.cards),
+        parking: Number(c.parking)
       }
     });
   } catch (err) {

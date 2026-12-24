@@ -15,7 +15,8 @@ async function counters() {
         (select count(*) from CARS)                                  as CARS,
         (select count(*) from PEOPLE_PHONES)                         as PHONES,
         (select count(*) from DEP)                                   as DEPS,
-        (select count(*) from PROFILE)                               as PROFILES
+        (select count(*) from PROFILE)                               as PROFILES,
+        (select count(*) from GARAGE)                                as PARKING
      from rdb$database`
   );
 }
@@ -27,6 +28,7 @@ router.get('/stats', async (req, res, next) => {
     res.json({
       people: Number(c.people),
       cars: Number(c.cars),
+      parking: Number(c.parking),
       cards: Number(c.cards),
       activeCards: Number(c.active_cards),
       phones: Number(c.phones),

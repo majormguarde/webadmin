@@ -20,6 +20,7 @@ const carsRoutes = require('./routes/cars');
 const phonesRoutes = require('./routes/phones');
 const lookupsRoutes = require('./routes/lookups');
 const faqRoutes = require('./routes/faq');
+const parkingRoutes = require('./routes/parking');
 
 const app = express();
 app.disable('x-powered-by');
@@ -54,6 +55,7 @@ app.use('/api/devices', auth.requireAuth, devicesRoutes);
 app.use('/api/phones', auth.requireAuth, phonesRoutes);
 app.use('/api/lookups', auth.requireAuth, lookupsRoutes);
 app.use('/api/faq', auth.requireAuth, faqRoutes);
+app.use('/api/parking', auth.requireAuth, parkingRoutes);
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Не найдено' }));
 

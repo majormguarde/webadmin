@@ -27,7 +27,8 @@
     route: '',
     people: { page: 1, size: pageSize('people.size', 15, [15, 25, 50, 100, 200]), q: '', field: prefs.get('people.field', 'all'), dep: '', point: '', sort: 'lname', dir: 'asc', selected: new Set(), rows: [] },
     cards: { page: 1, size: pageSize('cards.size', 15, [15, 25, 50, 100, 200]), q: '', status: '' },
-    cars: { page: 1, size: pageSize('cars.size', 15, [15, 25, 50, 100, 200]), q: '', selected: new Set(), rows: [] }
+    cars: { page: 1, size: pageSize('cars.size', 15, [15, 25, 50, 100, 200]), q: '', selected: new Set(), rows: [] },
+    parking: { page: 1, size: pageSize('parking.size', 15, [15, 25, 50, 100, 200]), q: '' }
   };
 
   const person = {
@@ -38,7 +39,8 @@
     detailOpen: false,
     cards: { page: 1, size: 15, total: 0 },
     cars: { page: 1, size: 15, total: 0 },
-    phones: { page: 1, size: 15, total: 0 }
+    phones: { page: 1, size: 15, total: 0 },
+    parking: { page: 1, size: 15, total: 0 }
   };
 
   const eventsState = { page: 1, size: pageSize('events.size', 8, [8, 15, 25, 50]), total: 0, timer: null };
@@ -178,7 +180,7 @@
   }
 
   /* ---------- Роутер ---------- */
-  const TITLES = { overview: 'Обзор', people: 'Люди', cars: 'Машины', cards: 'Карты', deps: 'Отделы', profiles: 'Профили', devices: 'Оборудование', help: 'Помощь' };
+  const TITLES = { overview: 'Обзор', people: 'Люди', cars: 'Машины', cards: 'Карты', parking: 'Паркоместа', deps: 'Отделы', profiles: 'Профили', devices: 'Оборудование', help: 'Помощь' };
 
   async function route() {
     stopEventsTimer();
@@ -194,6 +196,7 @@
     if (state.route === 'people') return renderPeople();
     if (state.route === 'cars') return renderCars();
     if (state.route === 'cards') return renderCards();
+    if (state.route === 'parking') return renderParking();
     if (state.route === 'deps') return renderDeps();
     if (state.route === 'profiles') return renderProfiles();
     if (state.route === 'help') return renderHelp();
@@ -537,13 +540,14 @@
       const kpi = [
         { label: 'Люди', value: c.people, icon: 'bi-people', href: '#/people', color: 'var(--brand)' },
         { label: 'Машины', value: c.cars, icon: 'bi-car-front', href: '#/cars', color: '#0891b2' },
-        { label: 'Карты', value: c.cards, icon: 'bi-credit-card-2-front', href: '#/cards', color: 'var(--ok)' }
+        { label: 'Карты', value: c.cards, icon: 'bi-credit-card-2-front', href: '#/cards', color: 'var(--ok)' },
+        { label: 'Паркоместа', value: c.parking, icon: 'bi-p-square', href: '#/parking', color: '#7c3aed' }
       ];
 
       view.innerHTML = `
         <div class="row g-4 justify-content-center">
           ${kpi.map((k) => `
-            <div class="col-12 col-md-6 col-xl-4">
+            <div class="col-12 col-sm-6 col-xl-3">
               <a href="${k.href}" class="text-decoration-none">
                 <div class="card-soft kpi h-100">
                   <div class="d-flex justify-content-between align-items-start">
@@ -694,6 +698,7 @@
                 <th class="clickable" data-sort="address">Адрес</th>
                 <th style="width:70px" title="Карты">Карт</th>
                 <th style="width:70px" title="Машины">Машин</th>
+                <th style="width:70px" title="Паркоместа">Парк.</th>
                 <th title="Все телефоны жильца">Телефоны</th>
                 <th style="width:160px"></th>
               </tr>
@@ -888,14 +893,14 @@
     const p = state.people;
     const body = $('peopleBody');
     if (!body) return;
-    body.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted-2">Загрузка…</td></tr>';
+    body.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-muted-2">Загрузка…</td></tr>';
     try {
       const d = await API.get(`/people?q=${encodeURIComponent(p.q)}&field=${p.field || 'all'}&dep=${p.dep || ''}&point=${p.point || ''}&page=${p.page}&size=${p.size}&sort=${p.sort}&dir=${p.dir}`);
       p.rows = d.rows;
       loadFilterCounts(p.q, p.dep, p.point);
       markSortHeaders($('view'), p.sort, p.dir);
       if (!d.rows.length) {
-        body.innerHTML = `<tr><td colspan="9" class="empty-state"><i class="bi bi-people"></i>Никого не найдено</td></tr>`;
+        body.innerHTML = `<tr><td colspan="10" class="empty-state"><i class="bi bi-people"></i>Никого не найдено</td></tr>`;
       } else {
         markSortHeaders($('view'), p.sort, p.dir);
         body.innerHTML = d.rows.map((r) => `
@@ -914,6 +919,7 @@
                         <td class="small text-muted-2 text-truncate" style="max-width:240px" title="${esc(r.address || '')}">${esc(r.address || '—')}</td>
             <td>${r.cards_cnt > 0 ? `<span class="badge badge-ok">${r.cards_cnt}</span>` : '<span class="text-muted-2">0</span>'}${p.point ? ` <span class="badge badge-soft" title="карт, открывающих выбранную точку">${r.point_cards_cnt || 0} на точке</span>` : ''}</td>
             <td>${r.cars_cnt > 0 ? `<span class="badge badge-soft">${r.cars_cnt}</span>` : '<span class="text-muted-2">0</span>'}</td>
+            <td>${r.parking_cnt > 0 ? `<span class="badge badge-soft">${r.parking_cnt}</span>` : '<span class="text-muted-2">0</span>'}</td>
             <td class="small">${(r.phones && r.phones.length)
               ? r.phones.map((ph) => `<div class="text-nowrap${ph.primary ? ' fw-semibold' : ' text-muted-2'}">${esc(fmtPhone(ph.phone))}${ph.primary ? ' <span class="badge badge-ok">осн.</span>' : ''}</div>`).join('')
               : (r.phone_main ? esc(fmtPhone(r.phone_main)) : '<span class="text-muted-2">—</span>')}</td>
@@ -931,7 +937,7 @@
         loadPeople();
       });
     } catch (e) {
-      body.innerHTML = `<tr><td colspan="9" class="text-danger p-3">${esc(e.message)}</td></tr>`;
+      body.innerHTML = `<tr><td colspan="10" class="text-danger p-3">${esc(e.message)}</td></tr>`;
     }
   }
 
@@ -941,7 +947,7 @@
     person.detailOpen = true;
     if (!keepTab) {
       person.tab = 'cards';
-      ['cards', 'cars', 'phones'].forEach((k) => { person[k].page = 1; });
+      ['cards', 'cars', 'phones', 'parking'].forEach((k) => { person[k].page = 1; });
     }
 
     const body = $('personDetailBody');
@@ -980,9 +986,10 @@
         </div>
 
         <ul class="nav nav-tabs mb-0" id="personTabs">
-          <li class="nav-item"><a class="nav-link ${person.tab === 'cards' ? 'active' : ''}" href="#" data-tab="cards">Карты <span class="badge badge-soft">${c.cards}</span></a></li>
-          <li class="nav-item"><a class="nav-link ${person.tab === 'cars' ? 'active' : ''}" href="#" data-tab="cars">Машины <span class="badge badge-soft">${c.cars}</span></a></li>
-          <li class="nav-item"><a class="nav-link ${person.tab === 'phones' ? 'active' : ''}" href="#" data-tab="phones">Телефоны <span class="badge badge-soft">${c.phones}</span></a></li>
+          <li class="nav-item"><a class="nav-link ${person.tab === 'cards' ? 'active' : ''}" href="#" data-tab="cards">Карты <span class="badge badge-soft" data-tab-count="cards">${c.cards}</span></a></li>
+          <li class="nav-item"><a class="nav-link ${person.tab === 'cars' ? 'active' : ''}" href="#" data-tab="cars">Машины <span class="badge badge-soft" data-tab-count="cars">${c.cars}</span></a></li>
+          <li class="nav-item"><a class="nav-link ${person.tab === 'phones' ? 'active' : ''}" href="#" data-tab="phones">Телефоны <span class="badge badge-soft" data-tab-count="phones">${c.phones}</span></a></li>
+          <li class="nav-item"><a class="nav-link ${person.tab === 'parking' ? 'active' : ''}" href="#" data-tab="parking">Паркоместа <span class="badge badge-soft" data-tab-count="parking">${c.parking || 0}</span></a></li>
         </ul>
         <div class="card-soft" style="border-top-left-radius:0">
           <div id="personTabBody"></div>
@@ -1181,6 +1188,42 @@
           };
         });
       }
+
+      if (tab === 'parking') {
+        const d = await API.get(`/people/${person.id}/parking?page=${person.parking.page}&size=${person.parking.size}`);
+        person.parking.total = d.total;
+        host.innerHTML = addBar('personAddParkingBtn', 'Прикрепить паркоместо') + (d.rows.length ? `
+          <div class="table-scroll">
+            <table data-colw="person-parking" class="table table-clean mb-0">
+              <thead><tr><th>Место</th><th style="width:70px">Линия</th><th style="width:100px">Площадь, м²</th><th>Описание</th><th style="width:90px"></th></tr></thead>
+              <tbody>
+                ${d.rows.map((g) => `
+                  <tr>
+                    <td class="fw-semibold">№ ${esc(g.number)}</td>
+                    <td class="small text-muted-2">${g.line ? esc(g.line) : '—'}</td>
+                    <td class="small">${g.square ? Number(g.square).toLocaleString('ru-RU') : '—'}</td>
+                    <td class="small text-muted-2">${esc(g.descript || '—')}${g.notes ? ' · ' + esc(g.notes) : ''}</td>
+                    <td class="text-end text-nowrap">
+                      <button type="button" class="btn btn-sm btn-ghost text-danger" data-parking-detach="${g.garageid}" title="Открепить паркоместо"><i class="bi bi-x-lg"></i></button>
+                    </td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>${pagerHtml(d.page, d.total, d.size)}`
+          : '<div class="empty-state"><i class="bi bi-p-square"></i>Паркомест нет</div>');
+        bindPager(host, (page) => { person.parking.page = page; loadPersonTab(); });
+        $('personAddParkingBtn').onclick = () => openParkingLink('people', person.id);
+        host.querySelectorAll('[data-parking-detach]').forEach((btn) => {
+          btn.onclick = async () => {
+            try {
+              await API.del('/people/' + person.id + '/parking/' + btn.getAttribute('data-parking-detach'));
+              toast('Паркоместо откреплено');
+              openPerson(person.id, true);
+              if (state.route === 'parking') loadParking();
+            } catch (e) { toast(e.message, true); }
+          };
+        });
+      }
     } catch (e) {
       host.innerHTML = `<div class="alert alert-danger m-3">${esc(e.message)}</div>`;
     }
@@ -1332,7 +1375,279 @@
     }
   });
 
-  /* ---------- Карты ---------- */
+  /* ---------- Паркоместа ---------- */
+const PARKING_STATES = { 0: 'в работе', 1: 'ремонт', 2: 'закрыто' };
+function parkingStateBadge(state) {
+  const s = Number(state) || 0;
+  const cls = s === 0 ? 'badge-ok' : (s === 1 ? 'badge-soft' : 'badge-off');
+  return `<span class="badge ${cls}">${esc(PARKING_STATES[s] || '—')}</span>`;
+}
+
+const parkingLink = { mode: 'garage', garageId: 0, peopleId: 0, search: '', timer: null };
+
+async function renderParking() {
+  const view = $('view');
+  view.innerHTML = `
+  <div class="card-soft">
+    <div class="p-3 p-md-4 d-flex flex-wrap gap-2 align-items-center border-bottom">
+      <div class="input-group" style="max-width: 380px">
+        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+        <input class="form-control" id="parkingSearch" placeholder="Номер места, ФИО или адрес владельца" value="${esc(state.parking.q)}">
+      </div>
+      <div class="ms-auto d-flex gap-2">
+        <a class="btn btn-ghost" href="#/people" title="Люди"><i class="bi bi-people me-1"></i>Люди</a>
+        <button class="btn btn-brand" id="parkingAddBtn"><i class="bi bi-plus-lg me-1"></i>Добавить</button>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table data-colw="parking" class="table table-clean align-middle">
+        <thead>
+          <tr>
+            <th style="width:90px">Место</th>
+            <th style="width:70px">Линия</th>
+            <th>Владельцы</th>
+            <th style="width:100px">Площадь, м²</th>
+            <th style="width:110px">Состояние</th>
+            <th>Описание</th>
+            <th style="width:140px"></th>
+          </tr>
+        </thead>
+        <tbody id="parkingBody"></tbody>
+      </table>
+    </div>
+    <div id="parkingPager"></div>
+  </div>`;
+
+  $('parkingSearch').addEventListener('input', debounce((e) => {
+    state.parking.q = e.target.value.trim();
+    state.parking.page = 1;
+    loadParking();
+  }, 300));
+  $('parkingAddBtn').addEventListener('click', () => openParkingForm(null));
+  $('parkingBody').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    const row = e.target.closest('tr[data-id]');
+    if (!row || !btn) return;
+    const id = Number(row.getAttribute('data-id'));
+    const act = btn.getAttribute('data-action');
+    if (act === 'edit') return openParkingForm(id);
+    if (act === 'owners') return openParkingLink('garage', id);
+    if (act === 'delete') return confirmDelete('Удалить паркоместо?', 'Паркоместо № ' + row.getAttribute('data-num') + ' будет удалено, привязки к жильцам снимутся.', async () => {
+      await API.del('/parking/' + id);
+      loadParking();
+      if (person.detailOpen) openPerson(person.id, true);
+    });
+  });
+  await loadParking();
+}
+
+async function loadParking() {
+  const p = state.parking;
+  const body = $('parkingBody');
+  if (!body) return;
+  body.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted-2">Загрузка…</td></tr>';
+  try {
+    const d = await API.get(`/parking?q=${encodeURIComponent(p.q)}&page=${p.page}&size=${p.size}`);
+    p.rows = d.rows || [];
+    if (!d.rows.length) {
+      body.innerHTML = '<tr><td colspan="7" class="empty-state"><i class="bi bi-p-square"></i>Паркомест не найдено</td></tr>';
+    } else {
+      body.innerHTML = d.rows.map((g) => `
+        <tr data-id="${g.garageid}" data-num="${esc(g.number)}">
+          <td class="fw-semibold">№ ${esc(g.number)}</td>
+          <td class="small text-muted-2">${g.line ? esc(g.line) : '—'}</td>
+          <td class="small">${(g.owners && g.owners.length) ? g.owners.map((o) => `<a href="#" data-owner="${o.peopleid}" class="text-decoration-none">${esc(fio(o.lname, o.fname, o.sname))}</a>`).join(', ') : '<span class="text-muted-2">свободно</span>'}</td>
+          <td class="small">${g.square ? Number(g.square).toLocaleString('ru-RU') : '—'}</td>
+          <td>${parkingStateBadge(g.state)}</td>
+          <td class="small text-muted-2 text-truncate" style="max-width:260px" title="${esc(g.descript || '')}">${esc(g.descript || '—')}</td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-ghost" data-action="owners" title="Владельцы: прикрепить или открепить жильца"><i class="bi bi-people"></i></button>
+            <button class="btn btn-sm btn-ghost" data-action="edit" title="Изменить"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-ghost text-danger" data-action="delete" title="Удалить"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>`).join('');
+    }
+    $('parkingPager').innerHTML = pagerHtml(d.page, d.total, d.size, { sizes: PAGE_SIZES });
+    bindPager($('parkingPager'), (page) => { p.page = page; loadParking(); }, (size) => { p.size = size; prefs.set('parking.size', size); p.page = 1; loadParking(); });
+    body.querySelectorAll('[data-owner]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        openPerson(Number(a.getAttribute('data-owner')));
+      });
+    });
+  } catch (e) {
+    body.innerHTML = `<tr><td colspan="7" class="text-danger p-3">${esc(e.message)}</td></tr>`;
+  }
+}
+
+function openParkingForm(id) {
+  const f = $('parkingForm');
+  if (!f) return;
+  f.reset();
+  $('parkingid').value = '';
+  $('parkingFormTitle').textContent = id ? 'Паркоместо' : 'Новое паркоместо';
+  $('park-line').value = '0';
+  $('park-state').value = '0';
+  if (id) {
+    API.get('/parking/' + id).then((d) => {
+      const g = d.garage;
+      $('parkingid').value = g.garageid;
+      $('park-number').value = g.number || '';
+      $('park-line').value = g.line || 0;
+      $('park-square').value = g.square ? String(g.square).replace('.', ',') : '';
+      $('park-state').value = String(g.state || 0);
+      $('park-descript').value = g.descript || '';
+    }).catch((e) => toast(e.message, true));
+  }
+  modal('parkingForm').show();
+}
+
+function openParkingLink(mode, id) {
+  parkingLink.mode = mode;
+  parkingLink.garageId = mode === 'garage' ? id : 0;
+  parkingLink.peopleId = mode === 'people' ? id : 0;
+  parkingLink.search = '';
+  $('parkLinkSearch').value = '';
+  $('parkLinkSearch').placeholder = mode === 'garage' ? 'Найти жильца: ФИО, телефон, адрес' : 'Найти паркоместо: номер или владелец';
+  modal('parkingLink').show();
+  setTimeout(() => $('parkLinkSearch').focus(), 300);
+  loadParkingLink();
+}
+
+async function loadParkingLink() {
+  const host = $('parkLinkList');
+  if (!host) return;
+  host.innerHTML = '<div class="text-muted-2 small p-2">Загрузка…</div>';
+  try {
+    if (parkingLink.mode === 'garage') {
+      const d = await API.get('/parking/' + parkingLink.garageId);
+      $('parkLinkTitle').textContent = 'Паркоместо № ' + d.garage.number + (d.garage.line ? ' (линия ' + d.garage.line + ')' : '');
+      $('parkLinkHint').textContent = 'Владельцы паркоместа: прикрепите жильца или открепите лишнего.';
+      let html = '<div class="small text-muted-2 mb-2">Прикреплены:</div>';
+      html += d.owners.length
+        ? d.owners.map((o) => `
+          <div class="d-flex align-items-center gap-2 p-2 border rounded mb-2">
+            <div class="small flex-grow-1">${esc(fio(o.lname, o.fname, o.sname))} <span class="text-muted-2">ID ${o.peopleid}</span></div>
+            <button type="button" class="btn btn-sm btn-ghost text-danger" data-pl-unlink-people="${o.peopleid}" title="Открепить"><i class="bi bi-x-lg"></i></button>
+          </div>`).join('')
+        : '<div class="text-muted-2 small mb-3">Пока никто не прикреплён</div>';
+      if (parkingLink.search) {
+        const s = await API.get('/people?q=' + encodeURIComponent(parkingLink.search) + '&page=1&size=10');
+        const linked = new Set(d.owners.map((o) => o.peopleid));
+        const found = (s.rows || []).filter((r) => !linked.has(r.peopleid));
+        html += '<div class="small text-muted-2 mt-3 mb-2">Найдены жильцы:</div>';
+        html += found.length
+          ? found.map((r) => `
+            <div class="d-flex align-items-center gap-2 p-2 border rounded mb-2">
+              <div class="small flex-grow-1"><span class="fw-semibold">${esc(fio(r.lname, r.fname, r.sname))}</span> <span class="text-muted-2">ID ${r.peopleid}${r.address ? ' · ' + esc(r.address) : ''}</span></div>
+              <button type="button" class="btn btn-sm btn-brand" data-pl-link-people="${r.peopleid}">Прикрепить</button>
+            </div>`).join('')
+          : '<div class="text-muted-2 small mb-3">Никого не найдено</div>';
+      }
+      host.innerHTML = html;
+    } else {
+      const pid = parkingLink.peopleId;
+      const d = await API.get('/people/' + pid);
+      $('parkLinkTitle').textContent = 'Паркоместа: ' + (fio(d.person.lname, d.person.fname, d.person.sname) || ('ID ' + pid));
+      $('parkLinkHint').textContent = 'Прикрепите паркоместо к жильцу или открепите лишнее.';
+      const own = await API.get(`/people/${pid}/parking?page=1&size=100`);
+      let html = '<div class="small text-muted-2 mb-2">Прикреплены:</div>';
+      html += own.rows.length
+        ? own.rows.map((g) => `
+          <div class="d-flex align-items-center gap-2 p-2 border rounded mb-2">
+            <div class="small flex-grow-1"><span class="fw-semibold">№ ${esc(g.number)}</span>${g.line ? ' <span class="text-muted-2">линия ' + esc(g.line) + '</span>' : ''}${g.descript ? ' <span class="text-muted-2">· ' + esc(g.descript) + '</span>' : ''}</div>
+            <button type="button" class="btn btn-sm btn-ghost text-danger" data-pl-unlink-garage="${g.garageid}" title="Открепить"><i class="bi bi-x-lg"></i></button>
+          </div>`).join('')
+        : '<div class="text-muted-2 small mb-3">Паркомест пока нет</div>';
+      if (parkingLink.search) {
+        const s = await API.get('/parking?q=' + encodeURIComponent(parkingLink.search) + '&page=1&size=10');
+        const linked = new Set(own.rows.map((g) => g.garageid));
+        const found = (s.rows || []).filter((g) => !linked.has(g.garageid));
+        html += '<div class="small text-muted-2 mt-3 mb-2">Найдены паркоместа:</div>';
+        html += found.length
+          ? found.map((g) => `
+            <div class="d-flex align-items-center gap-2 p-2 border rounded mb-2">
+              <div class="small flex-grow-1"><span class="fw-semibold">№ ${esc(g.number)}</span>${g.line ? ' <span class="text-muted-2">линия ' + esc(g.line) + '</span>' : ''} <span class="text-muted-2">${(g.owners && g.owners.length) ? '— ' + esc(g.owners.map((o) => fio(o.lname, o.fname, o.sname)).join(', ')) : '— свободно'}</span></div>
+              <button type="button" class="btn btn-sm btn-brand" data-pl-link-garage="${g.garageid}">Прикрепить</button>
+            </div>`).join('')
+          : '<div class="text-muted-2 small mb-3">Ничего не найдено</div>';
+      }
+      host.innerHTML = html;
+    }
+  } catch (e) {
+    host.innerHTML = `<div class="text-danger small p-2">${esc(e.message)}</div>`;
+  }
+}
+
+async function refreshPersonCounts() {
+  try {
+    const d = await API.get('/people/' + person.id);
+    document.querySelectorAll('#personTabs [data-tab-count]').forEach((el) => {
+      const k = el.getAttribute('data-tab-count');
+      if (d.counts && d.counts[k] !== undefined) el.textContent = d.counts[k];
+    });
+  } catch (e) { /* не критично */ }
+}
+
+$('parkingForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = $('parkingid').value;
+  const payload = {
+    NUMBER: $('park-number').value.trim(),
+    LINE: $('park-line').value.trim() || 0,
+    SQUARE: $('park-square').value.trim(),
+    STATE: Number($('park-state').value || 0),
+    DESCRIPT: $('park-descript').value.trim()
+  };
+  if (!payload.NUMBER) return toast('Укажите номер паркоместа', true);
+  const btn = $('parkingSaveBtn');
+  btn.disabled = true;
+  try {
+    if (id) await API.put('/parking/' + id, payload);
+    else await API.post('/parking', payload);
+    modal('parkingForm').hide();
+    toast(id ? 'Сохранено' : 'Паркоместо добавлено');
+    if (state.route === 'parking') loadParking();
+  } catch (ex) {
+    toast(ex.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('parkLinkSearch').addEventListener('input', () => {
+  clearTimeout(parkingLink.timer);
+  parkingLink.timer = setTimeout(() => {
+    parkingLink.search = $('parkLinkSearch').value.trim();
+    loadParkingLink();
+  }, 250);
+});
+
+$('parkLinkList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  try {
+    if (btn.hasAttribute('data-pl-link-people')) {
+      await API.post('/parking/' + parkingLink.garageId + '/attach', { PEOPLEID: Number(btn.getAttribute('data-pl-link-people')) });
+    } else if (btn.hasAttribute('data-pl-unlink-people')) {
+      await API.del('/parking/' + parkingLink.garageId + '/attach/' + btn.getAttribute('data-pl-unlink-people'));
+    } else if (btn.hasAttribute('data-pl-link-garage')) {
+      await API.post('/people/' + parkingLink.peopleId + '/parking', { GARAGEID: Number(btn.getAttribute('data-pl-link-garage')) });
+    } else if (btn.hasAttribute('data-pl-unlink-garage')) {
+      await API.del('/people/' + parkingLink.peopleId + '/parking/' + btn.getAttribute('data-pl-unlink-garage'));
+    } else {
+      return;
+    }
+    toast('Готово');
+    loadParkingLink();
+    if (person.detailOpen) { refreshPersonCounts(); if (person.tab === 'parking') loadPersonTab(); }
+    if (state.route === 'parking') loadParking();
+  } catch (ex) {
+    toast(ex.message, true);
+  }
+});
+
+/* ---------- Карты ---------- */
   async function renderCards() {
     const view = $('view');
     view.innerHTML = `
