@@ -28,7 +28,7 @@
     people: { page: 1, size: pageSize('people.size', 15, [15, 25, 50, 100, 200]), q: '', field: prefs.get('people.field', 'all'), dep: '', point: '', sort: 'lname', dir: 'asc', selected: new Set(), rows: [] },
     cards: { page: 1, size: pageSize('cards.size', 15, [15, 25, 50, 100, 200]), q: '', status: '' },
     cars: { page: 1, size: pageSize('cars.size', 15, [15, 25, 50, 100, 200]), q: '', selected: new Set(), rows: [] },
-    parking: { page: 1, size: pageSize('parking.size', 15, [15, 25, 50, 100, 200]), q: '' }
+    parking: { page: 1, size: pageSize('parking.size', 15, [15, 25, 50, 100, 200]), q: '', selected: new Set(), rows: [] }
   };
 
   const person = {
@@ -1399,6 +1399,25 @@ const parkingLink = { mode: 'garage', garageId: 0, peopleId: 0, search: '', time
 const parkingFormCtx = { peopleid: 0 };
 const parkingTransfer = { garageId: 0, fromPeopleId: 0, toPeopleId: 0, timer: null };
 
+function syncParkingSelection() {
+  const n = state.parking.selected.size;
+  const setCount = (btnId, cntId) => {
+    const b = $(btnId);
+    const c = $(cntId);
+    if (b) b.disabled = !n;
+    if (c) c.textContent = String(n);
+  };
+  setCount('parkingReleaseBtn', 'parkingReleaseCount');
+  setCount('parkingDeleteBtn', 'parkingDeleteCount');
+  const all = $('parkingSelectAll');
+  if (all) {
+    const cbs = [...document.querySelectorAll('#parkingBody .parking-check')];
+    const checked = cbs.filter((cb) => cb.checked).length;
+    all.checked = cbs.length > 0 && checked === cbs.length;
+    all.indeterminate = checked > 0 && checked < cbs.length;
+  }
+}
+
 async function renderParking() {
   const view = $('view');
   view.innerHTML = `
@@ -1408,7 +1427,14 @@ async function renderParking() {
         <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
         <input class="form-control" id="parkingSearch" placeholder="Номер места, ФИО или адрес владельца" value="${esc(state.parking.q)}">
       </div>
-      <div class="ms-auto d-flex gap-2">
+      <div class="ms-auto d-flex flex-wrap gap-2 align-items-center">
+        <button class="btn btn-ghost" id="parkingReleaseBtn" disabled title="Снять владельцев с выбранных паркомест">
+          <i class="bi bi-unlock me-1"></i>Освободить выбранные <span class="badge badge-soft ms-1" id="parkingReleaseCount">0</span>
+        </button>
+        <button class="btn btn-ghost text-danger" id="parkingDeleteBtn" disabled title="Удалить выбранные паркоместа">
+          <i class="bi bi-trash me-1"></i>Удалить выбранные <span class="badge badge-soft ms-1" id="parkingDeleteCount">0</span>
+        </button>
+        <button class="btn btn-ghost text-danger" id="parkingReleaseAllBtn" title="Снять владельцев со всех паркомест"><i class="bi bi-unlock-fill me-1"></i>Освободить все</button>
         <a class="btn btn-ghost" href="#/people" title="Люди"><i class="bi bi-people me-1"></i>Люди</a>
         <button class="btn btn-brand" id="parkingAddBtn"><i class="bi bi-plus-lg me-1"></i>Добавить</button>
       </div>
@@ -1417,6 +1443,7 @@ async function renderParking() {
       <table data-colw="parking" class="table table-clean align-middle">
         <thead>
           <tr>
+            <th style="width:36px"><input type="checkbox" class="form-check-input" id="parkingSelectAll" title="Выбрать всех на странице"></th>
             <th style="width:90px">Место</th>
             <th style="width:70px">Линия</th>
             <th>Владельцы</th>
@@ -1452,6 +1479,58 @@ async function renderParking() {
       if (person.detailOpen) openPerson(person.id, true);
     });
   });
+
+  const syncSelection = () => syncParkingSelection();
+  $('parkingSelectAll').addEventListener('change', (e) => {
+    const on = e.target.checked;
+    document.querySelectorAll('#parkingBody .parking-check').forEach((cb) => {
+      cb.checked = on;
+      const id = Number(cb.value);
+      if (on) state.parking.selected.add(id); else state.parking.selected.delete(id);
+    });
+    syncSelection();
+  });
+  $('parkingBody').addEventListener('change', (e) => {
+    const cb = e.target.closest('.parking-check');
+    if (!cb) return;
+    const id = Number(cb.value);
+    if (cb.checked) state.parking.selected.add(id); else state.parking.selected.delete(id);
+    syncSelection();
+  });
+  $('parkingReleaseBtn').addEventListener('click', () => {
+    const ids = [...state.parking.selected];
+    if (!ids.length) return;
+    confirmDelete('Освободить выбранные паркоместа?', `С выбранных мест (${ids.length}) будут сняты все владельцы. Сами места останутся.`, async () => {
+      const r = await API.post('/parking/bulk', { action: 'release', ids });
+      state.parking.selected.clear();
+      syncParkingSelection();
+      loadParking();
+      if (person.detailOpen) openPerson(person.id, true);
+      return { toast: `Освобождено связей: ${r.released || 0}` };
+    }, { ok: 'Освободить' });
+  });
+  $('parkingDeleteBtn').addEventListener('click', () => {
+    const ids = [...state.parking.selected];
+    if (!ids.length) return;
+    confirmDelete('Удалить выбранные паркоместа?', `Будет удалено мест: ${ids.length}. Привязки к жильцам снимутся.`, async () => {
+      const r = await API.post('/parking/bulk', { action: 'delete', ids });
+      state.parking.selected.clear();
+      syncParkingSelection();
+      loadParking();
+      if (person.detailOpen) openPerson(person.id, true);
+      return { toast: `Удалено мест: ${r.deleted || 0}` };
+    });
+  });
+  $('parkingReleaseAllBtn').addEventListener('click', () => {
+    confirmDelete('Освободить все паркоместа?', 'Со всех паркомест будут сняты владельцы. Сами места и их номера останутся.', async () => {
+      const r = await API.post('/parking/bulk', { action: 'release', all: true });
+      state.parking.selected.clear();
+      syncParkingSelection();
+      loadParking();
+      if (person.detailOpen) openPerson(person.id, true);
+      return { toast: `Освобождено связей: ${r.released || 0}` };
+    }, { ok: 'Освободить всё' });
+  });
   await loadParking();
 }
 
@@ -1459,15 +1538,16 @@ async function loadParking() {
   const p = state.parking;
   const body = $('parkingBody');
   if (!body) return;
-  body.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted-2">Загрузка…</td></tr>';
+  body.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted-2">Загрузка…</td></tr>';
   try {
     const d = await API.get(`/parking?q=${encodeURIComponent(p.q)}&page=${p.page}&size=${p.size}`);
     p.rows = d.rows || [];
     if (!d.rows.length) {
-      body.innerHTML = '<tr><td colspan="7" class="empty-state"><i class="bi bi-p-square"></i>Паркомест не найдено</td></tr>';
+      body.innerHTML = '<tr><td colspan="8" class="empty-state"><i class="bi bi-p-square"></i>Паркомест не найдено</td></tr>';
     } else {
       body.innerHTML = d.rows.map((g) => `
         <tr data-id="${g.garageid}" data-num="${esc(g.number)}">
+          <td><input type="checkbox" class="form-check-input parking-check" value="${g.garageid}" ${state.parking.selected.has(Number(g.garageid)) ? 'checked' : ''}></td>
           <td class="fw-semibold">№ ${esc(g.number)}</td>
           <td class="small text-muted-2">${g.line ? esc(g.line) : '—'}</td>
           <td class="small">${(g.owners && g.owners.length) ? g.owners.map((o) => `<a href="#" data-owner="${o.peopleid}" class="text-decoration-none">${esc(fio(o.lname, o.fname, o.sname))}</a>`).join(', ') : '<span class="text-muted-2">свободно</span>'}</td>
@@ -1489,8 +1569,9 @@ async function loadParking() {
         openPerson(Number(a.getAttribute('data-owner')));
       });
     });
+    syncParkingSelection();
   } catch (e) {
-    body.innerHTML = `<tr><td colspan="7" class="text-danger p-3">${esc(e.message)}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="8" class="text-danger p-3">${esc(e.message)}</td></tr>`;
   }
 }
 
@@ -2856,14 +2937,16 @@ $('ptSubmit').addEventListener('click', async () => {
   });
 
   /* ---------- Подтверждение ---------- */
-  function confirmDelete(title, text, action) {
+  function confirmDelete(title, text, action, opts) {
     $('confirmTitle').textContent = title;
     $('confirmText').textContent = text;
-    $('confirmOk').onclick = async () => {
+    const okBtn = $('confirmOk');
+    okBtn.textContent = (opts && opts.ok) || 'Удалить';
+    okBtn.onclick = async () => {
       try {
-        await action();
+        const r = await action();
         modal('confirm').hide();
-        toast('Удалено');
+        toast((r && r.toast) || (opts && opts.done) || 'Удалено');
       } catch (e) { toast(e.message, true); }
     };
     modal('confirm').show();

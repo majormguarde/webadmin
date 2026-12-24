@@ -263,6 +263,44 @@ router.delete('/:id/attach/:peopleId', async (req, res, next) => {
   }
 });
 
+/* --- Групповые операции: освободить / удалить --------------------------------- */
+router.post('/bulk', async (req, res, next) => {
+  try {
+    const b = req.body || {};
+    const action = String(b.action || '');
+    const ids = [...new Set((b.ids || []).map((x) => parseInt(x, 10)).filter(Boolean))];
+    const all = b.all === true || b.all === 1 || b.all === '1';
+
+    if (action === 'release') {
+      if (!all && !ids.length) return res.status(400).json({ error: 'Не выбрано ни одного паркоместа' });
+      let released = 0;
+      if (all) {
+        const cnt = await db.queryOne('select count(*) as CNT from PEOPLE_GARAGE');
+        released = cnt ? Number(cnt.cnt) : 0;
+        await db.query('delete from PEOPLE_GARAGE');
+      } else {
+        const marks = ids.map(() => '?').join(',');
+        const cnt = await db.queryOne(`select count(*) as CNT from PEOPLE_GARAGE where GARAGEID in (${marks})`, ids);
+        released = cnt ? Number(cnt.cnt) : 0;
+        await db.query(`delete from PEOPLE_GARAGE where GARAGEID in (${marks})`, ids);
+      }
+      return res.json({ ok: true, released });
+    }
+
+    if (action === 'delete') {
+      if (!ids.length) return res.status(400).json({ error: 'Не выбрано ни одного паркоместа' });
+      const marks = ids.map(() => '?').join(',');
+      const cnt = await db.queryOne(`select count(*) as CNT from GARAGE where GARAGEID in (${marks})`, ids);
+      await db.query(`delete from GARAGE where GARAGEID in (${marks})`, ids);
+      return res.json({ ok: true, deleted: cnt ? Number(cnt.cnt) : 0 });
+    }
+
+    return res.status(400).json({ error: 'Неизвестное действие' });
+  } catch (err) {
+    next(err);
+  }
+});
+
 /* --- Передать паркоместо от одного жильца другому ----------------------------- */
 router.post('/:id/transfer', async (req, res, next) => {
   try {
